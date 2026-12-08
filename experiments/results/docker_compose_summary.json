@@ -1,0 +1,435 @@
+{
+  "status": "EXECUTED_DOCKER_COMPOSE_LIVE_TIER2",
+  "compose_project": "j35_causal_v2",
+  "docker_engine_version": "29.9.2",
+  "kernel_release": "6.18.58.1-microsoft-standard-WSL2",
+  "tc_netem_supported": true,
+  "tc_netem_diagnostic": "tc netem active (qdisc netem 8045: root refcnt 25 limit 1000 delay 22ms  6ms seed 8627013971496541644)",
+  "volume_restart_persistence": {
+    "verified": true,
+    "restart_ready_s": 1.6995183279996127,
+    "post_restart_check_status": 200,
+    "post_restart_rows": 8000,
+    "post_restart_check_latency_ms": 1.5137750006033457,
+    "pre_restart_sha256": "4728b4d62cd59e2656e64e5a607126b82022195cc3cf8e1ca027348902d79f7a",
+    "post_restart_sha256": "4728b4d62cd59e2656e64e5a607126b82022195cc3cf8e1ca027348902d79f7a"
+  },
+  "replicates": 30,
+  "total_observations": 1920,
+  "clean_recovery_true": 1920,
+  "clean_recovery_faults_true": 1440,
+  "clean_recovery_benign_true": 480,
+  "volume_persisted_true": 1920,
+  "wall_clock_s": 992.9460237550002,
+  "seed": 20261208,
+  "paired_contrasts": [
+    {
+      "fault": "payment_outage",
+      "paired_n": 30,
+      "empty_mean_s": 0.7514658328333098,
+      "full_mean_s": 0.5930489236000237,
+      "paired_diff_s": -0.1584169092332862,
+      "paired_diff_ms": -158.4169092332862,
+      "paired_sd_ms": 47.80148319244829,
+      "student_ci_lo_ms": -176.26627952670685,
+      "student_ci_hi_ms": -140.56753893986553,
+      "boot_ci_lo_ms": -176.13296763332374,
+      "boot_ci_hi_ms": -141.73764193334742,
+      "sign_flip_p": 4.999750012499375e-05,
+      "det_diff_ms": -45.869347100081846,
+      "restore_diff_ms": -25.007662700015015,
+      "actuation_diff_ms": -87.26822663317459
+    },
+    {
+      "fault": "inventory_outage",
+      "paired_n": 30,
+      "empty_mean_s": 0.772510112299915,
+      "full_mean_s": 0.5916424058333783,
+      "paired_diff_s": -0.18086770646653652,
+      "paired_diff_ms": -180.86770646653653,
+      "paired_sd_ms": 55.24701939315988,
+      "student_ci_lo_ms": -201.49728615522895,
+      "student_ci_hi_ms": -160.23812677784412,
+      "boot_ci_lo_ms": -200.33436053308833,
+      "boot_ci_hi_ms": -161.27937196658118,
+      "sign_flip_p": 4.999750012499375e-05,
+      "det_diff_ms": -45.91301226679813,
+      "restore_diff_ms": -24.848796200058132,
+      "actuation_diff_ms": -110.12789206658151
+    },
+    {
+      "fault": "dependency_latency",
+      "paired_n": 30,
+      "empty_mean_s": 0.31374199220002386,
+      "full_mean_s": 0.1284552445665516,
+      "paired_diff_s": -0.18528674763347225,
+      "paired_diff_ms": -185.28674763347226,
+      "paired_sd_ms": 21.60730991202529,
+      "student_ci_lo_ms": -193.35505116522057,
+      "student_ci_hi_ms": -177.21844410172395,
+      "boot_ci_lo_ms": -192.64754450017182,
+      "boot_ci_hi_ms": -177.75927053347306,
+      "sign_flip_p": 4.999750012499375e-05,
+      "det_diff_ms": -50.98755639998368,
+      "restore_diff_ms": 0.0,
+      "actuation_diff_ms": -132.93272790006085
+    },
+    {
+      "fault": "benign_probe",
+      "paired_n": 30,
+      "empty_mean_s": 0.008212446766689634,
+      "full_mean_s": 0.008354816499983523,
+      "paired_diff_s": 0.00014236973329389,
+      "paired_diff_ms": 0.14236973329389002,
+      "paired_sd_ms": 1.0382627110715783,
+      "student_ci_lo_ms": -0.24532400242465313,
+      "student_ci_hi_ms": 0.5300634690124332,
+      "boot_ci_lo_ms": -0.2053154666100454,
+      "boot_ci_hi_ms": 0.5217009667224678,
+      "sign_flip_p": 0.4618769061546923,
+      "det_diff_ms": 0.05684306670445949,
+      "restore_diff_ms": 0.0,
+      "actuation_diff_ms": 0.0
+    }
+  ],
+  "walsh_key_effects": [
+    {
+      "fault": "payment_outage",
+      "order": 1,
+      "term": "backup",
+      "beta_ms": -10.149374710410566,
+      "effect_ms": -20.29874942082112,
+      "sd_ms": 20.22231947354977,
+      "ci_lo_ms": -27.849888932999804,
+      "ci_hi_ms": -12.747609908642438
+    },
+    {
+      "fault": "payment_outage",
+      "order": 1,
+      "term": "iam",
+      "beta_ms": 1.5723816312610412,
+      "effect_ms": 3.1447632625220954,
+      "sd_ms": 16.50058625919044,
+      "ci_lo_ms": -3.016657984870251,
+      "ci_hi_ms": 9.306184509914441
+    },
+    {
+      "fault": "payment_outage",
+      "order": 1,
+      "term": "health",
+      "beta_ms": -22.10731890209179,
+      "effect_ms": -44.21463780418359,
+      "sd_ms": 16.6492928602681,
+      "ci_lo_ms": -50.431587018710864,
+      "ci_hi_ms": -37.99768858965631
+    },
+    {
+      "fault": "payment_outage",
+      "order": 1,
+      "term": "runbook",
+      "beta_ms": -52.31376810626786,
+      "effect_ms": -104.62753621253569,
+      "sd_ms": 21.385353027670927,
+      "ci_lo_ms": -112.6129596670683,
+      "ci_hi_ms": -96.64211275800308
+    },
+    {
+      "fault": "payment_outage",
+      "order": 2,
+      "term": "backup x runbook",
+      "beta_ms": -1.6864388937335648,
+      "effect_ms": -6.745755574934265,
+      "sd_ms": 35.24042697419965,
+      "ci_lo_ms": -19.904749571591516,
+      "ci_hi_ms": 6.413238421722985
+    },
+    {
+      "fault": "payment_outage",
+      "order": 2,
+      "term": "iam x health",
+      "beta_ms": 1.2592801437354835,
+      "effect_ms": 5.037120574941885,
+      "sd_ms": 35.50508346536315,
+      "ci_lo_ms": -8.220697796940627,
+      "ci_hi_ms": 18.2949389468244
+    },
+    {
+      "fault": "payment_outage",
+      "order": 2,
+      "term": "iam x runbook",
+      "beta_ms": -5.2575068520904145,
+      "effect_ms": -21.0300274083617,
+      "sd_ms": 36.69206414258401,
+      "ci_lo_ms": -34.731071726885915,
+      "ci_hi_ms": -7.328983089837484
+    },
+    {
+      "fault": "payment_outage",
+      "order": 2,
+      "term": "health x runbook",
+      "beta_ms": -2.2029229020764305,
+      "effect_ms": -8.811691608305713,
+      "sd_ms": 41.38401725215034,
+      "ci_lo_ms": -24.26474031788294,
+      "ci_hi_ms": 6.641357101271511
+    },
+    {
+      "fault": "inventory_outage",
+      "order": 1,
+      "term": "backup",
+      "beta_ms": -10.555481572902183,
+      "effect_ms": -21.110963145804362,
+      "sd_ms": 17.294615863480317,
+      "ci_lo_ms": -27.56887997208593,
+      "ci_hi_ms": -14.653046319522796
+    },
+    {
+      "fault": "inventory_outage",
+      "order": 1,
+      "term": "iam",
+      "beta_ms": 0.10026401879677932,
+      "effect_ms": 0.2005280375935096,
+      "sd_ms": 21.906920612534133,
+      "ci_lo_ms": -7.979651987938959,
+      "ci_hi_ms": 8.380708063125978
+    },
+    {
+      "fault": "inventory_outage",
+      "order": 1,
+      "term": "health",
+      "beta_ms": -20.249557956259412,
+      "effect_ms": -40.499115912518846,
+      "sd_ms": 21.23698725273272,
+      "ci_lo_ms": -48.42913866651084,
+      "ci_hi_ms": -32.569093158526854
+    },
+    {
+      "fault": "inventory_outage",
+      "order": 1,
+      "term": "runbook",
+      "beta_ms": -54.14262792292562,
+      "effect_ms": -108.28525584585122,
+      "sd_ms": 23.48553002004665,
+      "ci_lo_ms": -117.05489841483507,
+      "ci_hi_ms": -99.51561327686738
+    },
+    {
+      "fault": "inventory_outage",
+      "order": 2,
+      "term": "backup x runbook",
+      "beta_ms": 2.930918477073871,
+      "effect_ms": 11.723673908295495,
+      "sd_ms": 38.97498764378311,
+      "ci_lo_ms": -2.829828204485878,
+      "ci_hi_ms": 26.27717602107687
+    },
+    {
+      "fault": "inventory_outage",
+      "order": 2,
+      "term": "iam x health",
+      "beta_ms": 1.6663398353955403,
+      "effect_ms": 6.665359341582189,
+      "sd_ms": 34.76728572115233,
+      "ci_lo_ms": -6.316960776719984,
+      "ci_hi_ms": 19.647679459884362
+    },
+    {
+      "fault": "inventory_outage",
+      "order": 2,
+      "term": "iam x runbook",
+      "beta_ms": -2.5273574812653408,
+      "effect_ms": -10.1094299250614,
+      "sd_ms": 32.54061838130267,
+      "ci_lo_ms": -22.26029864866038,
+      "ci_hi_ms": 2.0414387985375804
+    },
+    {
+      "fault": "inventory_outage",
+      "order": 2,
+      "term": "health x runbook",
+      "beta_ms": -1.380514289562984,
+      "effect_ms": -5.522057158251907,
+      "sd_ms": 48.75650129602576,
+      "ci_lo_ms": -23.72803713466181,
+      "ci_hi_ms": 12.683922818157995
+    },
+    {
+      "fault": "dependency_latency",
+      "order": 1,
+      "term": "backup",
+      "beta_ms": -0.08358356875342449,
+      "effect_ms": -0.16716713750687026,
+      "sd_ms": 8.494729465472956,
+      "ci_lo_ms": -3.3391518050372717,
+      "ci_hi_ms": 3.004817530023531
+    },
+    {
+      "fault": "dependency_latency",
+      "order": 1,
+      "term": "iam",
+      "beta_ms": 0.33821554789218583,
+      "effect_ms": 0.6764310957843614,
+      "sd_ms": 9.976727112257022,
+      "ci_lo_ms": -3.048940684546043,
+      "ci_hi_ms": 4.401802876114766
+    },
+    {
+      "fault": "dependency_latency",
+      "order": 1,
+      "term": "health",
+      "beta_ms": -26.671439360425587,
+      "effect_ms": -53.34287872085118,
+      "sd_ms": 7.296975603573658,
+      "ci_lo_ms": -56.06761466776463,
+      "ci_hi_ms": -50.618142773937734
+    },
+    {
+      "fault": "dependency_latency",
+      "order": 1,
+      "term": "runbook",
+      "beta_ms": -65.89568093126559,
+      "effect_ms": -131.79136186253118,
+      "sd_ms": 8.771865737451886,
+      "ci_lo_ms": -135.0668309328441,
+      "ci_hi_ms": -128.51589279221824
+    },
+    {
+      "fault": "dependency_latency",
+      "order": 2,
+      "term": "backup x runbook",
+      "beta_ms": 0.08676797290833003,
+      "effect_ms": 0.3470718916332771,
+      "sd_ms": 15.881120840563302,
+      "ci_lo_ms": -5.583037126460053,
+      "ci_hi_ms": 6.277180909726607
+    },
+    {
+      "fault": "dependency_latency",
+      "order": 2,
+      "term": "iam x health",
+      "beta_ms": 0.6991121270573317,
+      "effect_ms": 2.796448508229332,
+      "sd_ms": 16.190177317435158,
+      "ci_lo_ms": -3.2490641151257122,
+      "ci_hi_ms": 8.841961131584377
+    },
+    {
+      "fault": "dependency_latency",
+      "order": 2,
+      "term": "iam x runbook",
+      "beta_ms": 0.21413994792851032,
+      "effect_ms": 0.8565597917140622,
+      "sd_ms": 14.836599822479652,
+      "ci_lo_ms": -4.6835186000078,
+      "ci_hi_ms": 6.3966381834359245
+    },
+    {
+      "fault": "dependency_latency",
+      "order": 2,
+      "term": "health x runbook",
+      "beta_ms": -1.1494249270773087,
+      "effect_ms": -4.59769970830924,
+      "sd_ms": 12.658987811438449,
+      "ci_lo_ms": -9.324644269350815,
+      "ci_hi_ms": 0.12924485273233444
+    },
+    {
+      "fault": "benign_probe",
+      "order": 1,
+      "term": "backup",
+      "beta_ms": -0.06301550208149946,
+      "effect_ms": -0.1260310041629964,
+      "sd_ms": 0.3877347638628947,
+      "ci_lo_ms": -0.2708135697574084,
+      "ci_hi_ms": 0.018751561431415598
+    },
+    {
+      "fault": "benign_probe",
+      "order": 1,
+      "term": "iam",
+      "beta_ms": 0.022372785419596003,
+      "effect_ms": 0.04474557083919232,
+      "sd_ms": 0.6456697730069227,
+      "ci_lo_ms": -0.19635152690714128,
+      "ci_hi_ms": 0.2858426685855259
+    },
+    {
+      "fault": "benign_probe",
+      "order": 1,
+      "term": "health",
+      "beta_ms": -0.019892047913572283,
+      "effect_ms": -0.03978409582714448,
+      "sd_ms": 0.41579812628569107,
+      "ci_lo_ms": -0.1950456950018805,
+      "ci_hi_ms": 0.11547750334759152
+    },
+    {
+      "fault": "benign_probe",
+      "order": 1,
+      "term": "runbook",
+      "beta_ms": 0.06912058122262947,
+      "effect_ms": 0.13824116244525916,
+      "sd_ms": 0.46784848583058325,
+      "ci_lo_ms": -0.03645636380483666,
+      "ci_hi_ms": 0.312938688695355
+    },
+    {
+      "fault": "benign_probe",
+      "order": 2,
+      "term": "backup x runbook",
+      "beta_ms": -0.015386497896467373,
+      "effect_ms": -0.061545991585868855,
+      "sd_ms": 0.8230058497031146,
+      "ci_lo_ms": -0.36886148022583143,
+      "ci_hi_ms": 0.2457694970540937
+    },
+    {
+      "fault": "benign_probe",
+      "order": 2,
+      "term": "iam x health",
+      "beta_ms": 0.0034157687631858075,
+      "effect_ms": 0.013663075052742593,
+      "sd_ms": 0.9293444830645438,
+      "ci_lo_ms": -0.33335991880672966,
+      "ci_hi_ms": 0.3606860689122149
+    },
+    {
+      "fault": "benign_probe",
+      "order": 2,
+      "term": "iam x runbook",
+      "beta_ms": -0.02335387712075021,
+      "effect_ms": -0.09341550848300055,
+      "sd_ms": 0.9107230625074804,
+      "ci_lo_ms": -0.433485148414638,
+      "ci_hi_ms": 0.24665413144863685
+    },
+    {
+      "fault": "benign_probe",
+      "order": 2,
+      "term": "health x runbook",
+      "beta_ms": -0.022928927093820085,
+      "effect_ms": -0.09171570837528027,
+      "sd_ms": 0.7089149981300278,
+      "ci_lo_ms": -0.356428965435503,
+      "ci_hi_ms": 0.1729975486849425
+    }
+  ],
+  "iam_auth_boundary": [
+    {
+      "iam_flag": 0,
+      "probes": 30,
+      "unauth_blocked_count": 0,
+      "unauth_block_rate": 0.0,
+      "admin_authorized_count": 30,
+      "mean_gate_latency_ms": 0.00013730004866374657
+    },
+    {
+      "iam_flag": 1,
+      "probes": 30,
+      "unauth_blocked_count": 30,
+      "unauth_block_rate": 1.0,
+      "admin_authorized_count": 30,
+      "mean_gate_latency_ms": 2.277352466717275
+    }
+  ]
+}

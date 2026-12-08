@@ -1,0 +1,159 @@
+\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc, fit, backgrounds}
+
+% Okabe-Ito colorblind-safe publication palette
+\definecolor{oiBlue}{HTML}{0072B2}
+\definecolor{oiBlueBg}{HTML}{EFF6FB}
+\definecolor{oiGreen}{HTML}{009E73}
+\definecolor{oiGreenBg}{HTML}{EEF8F4}
+\definecolor{oiOrange}{HTML}{D55E00}
+\definecolor{oiOrangeBg}{HTML}{FDF2EB}
+\definecolor{oiPurple}{HTML}{CC79A7}
+\definecolor{oiPurpleBg}{HTML}{FAF1F6}
+\definecolor{oiGold}{HTML}{B87D00}
+\definecolor{oiGoldBg}{HTML}{FDF8EA}
+\definecolor{oiSlate}{HTML}{2C3E50}
+\definecolor{oiSlateBg}{HTML}{F4F6F8}
+
+\newcommand{\btitle}[1]{{\rmfamily\fontsize{9.8}{11.5}\selectfont\bfseries #1}}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\rmfamily\fontsize{9.5}{11.5}\selectfont,
+  >=Stealth,
+  line cap=round,
+  line join=round,
+  oarr/.style={->, line width=1.15pt, rounded corners=3pt},
+  lblpill/.style={
+    font=\rmfamily\fontsize{8.8}{10.2}\selectfont\bfseries,
+    fill=white, inner sep=2.5pt, rounded corners=1.5pt, align=center
+  },
+  box/.style={
+    draw=#1, fill=#1Bg, line width=1.05pt, rounded corners=3.5pt,
+    inner sep=6.5pt, align=center
+  },
+  hdr/.style={
+    font=\rmfamily\fontsize{10.2}{12}\selectfont\bfseries, anchor=west
+  },
+  layerframe/.style={
+    draw=#1, fill=#1Bg!42!white, line width=1.15pt, dashed, rounded corners=5pt,
+    inner sep=10pt
+  }
+]
+
+% =====================================================================
+% LAYER 1 (TOP): LIVE MULTI-CONTAINER DOCKER COMPOSE & HTTP SUBSTRATES
+% All 4 boxes centered on y=0 with identical minimum height=3.10cm
+% =====================================================================
+\node[box=oiOrange, text width=4.35cm, minimum height=3.45cm] (faults) at (0, 0) {
+  \btitle{Fault Regimes ($f$)}\\[5pt]
+  $f_P, f_I$: \texttt{SIGKILL} $+$ DB corrupt\\
+  $f_L$: \texttt{tc netem} ($22 \pm 6$\,ms) / join\\
+  $f_0$: Benign probe (no fault)
+};
+
+\node[box=oiBlue, text width=5.30cm, minimum height=3.45cm, right=0.58cm of faults] (topo) {
+  \btitle{5-Container Bridge (\texttt{10.235.35.0/24})}\\[5pt]
+  \texttt{Gateway} ($18$\,ms SLO) $\to$ \texttt{Payment}, \texttt{Inventory}\\
+  \texttt{Auth} (HMAC-SHA256) $+$ \texttt{causal-runner}\\
+  Volume \texttt{service\_state:/data} ($8{,}000$ rows)
+};
+
+\node[box=oiGold, text width=5.40cm, minimum height=3.45cm, right=0.58cm of topo] (act) {
+  \btitle{Control Actuators $(B, I, H, R)$}\\[5pt]
+  $B$: SHA-256 snapshot vs.\ rebuild\\
+  $I$: HMAC \texttt{recovery\_admin} (403)\\
+  $H$: $4$\,ms/$1$-strike vs.\ $25$\,ms/$2$-strike\\
+  $R$: Concurrent pool vs.\ serial retries
+};
+
+\node[box=oiPurple, text width=3.95cm, minimum height=3.45cm, right=0.58cm of act] (tel) {
+  \btitle{Stage Telemetry}\\[5pt]
+  Elapsed RTO $Y_{bf}(a)$:\\
+  $Y_{\mathrm{det}} + Y_{\mathrm{rest}} + Y_{\mathrm{act}}$\\
+  Auth boundary $U_{\mathrm{block}}(I)$
+};
+
+% Straight horizontal connectors inside Layer 1
+\draw[oarr, oiOrange] (faults.east) -- (topo.west);
+\draw[oarr, oiBlue]   (topo.east)   -- (act.west);
+\draw[oarr, oiGold]   (act.east)    -- (tel.west);
+
+\node[hdr, text=oiBlue] (L1title) at ($(faults.north west) + (0, 0.45cm)$)
+  {Layer 1: Live Docker Compose + \texttt{tc netem} \& Localhost HTTP Substrates};
+\begin{scope}[on background layer]
+  \node[layerframe=oiBlue, fit=(L1title)(faults)(topo)(act)(tel)] (L1box) {};
+\end{scope}
+
+% =====================================================================
+% LAYER 2 (BOTTOM): WALSH-HADAMARD ESTIMATOR & BOUNDARY FALSIFICATION
+% All 4 boxes centered on y=-6.20cm with identical minimum height=2.65cm
+% =====================================================================
+\node[box=oiBlue, text width=4.35cm, minimum height=2.90cm] (design)
+  at ($(faults.center) + (0, -6.35cm)$) {
+  \btitle{Matched Factorial Design}\\[5pt]
+  $B = 30$ randomized blocks/fault\\
+  $N = 1{,}920$ rows per substrate\\
+  Shuffled arm order $\pi_{bf}$
+};
+
+\node[box=oiPurple, text width=5.30cm, minimum height=2.90cm, right=0.58cm of design] (walsh) {
+  \btitle{Walsh--Hadamard Estimator}\\[5pt]
+  $\bar{Y}_f(a) = \sum_{S} \beta_{S,f}\prod_{j\in S} x_j$\\
+  Interaction parity (Prop.\,1--3)\\
+  Student, bootstrap, sign-flip $p$
+};
+
+\node[box=oiGreen, text width=5.40cm, minimum height=2.90cm, right=0.58cm of walsh] (gate) {
+  \btitle{Boundary \& Falsification}\\[5pt]
+  $f_0$ control: $+0.14$\,ms ($p = 0.4619$)\\
+  IAM $I=1$: $30/30$ HTTP~403 ($2.28$\,ms)\\
+  Persistence: $1{,}920/1{,}920$ ($8{,}000$ rows)
+};
+
+\node[box=oiSlate, text width=3.95cm, minimum height=2.90cm, right=0.58cm of gate] (bound) {
+  \btitle{Validity Boundary}\\[5pt]
+  Non-pooled: Docker, HTTP,\\
+  $40/120$\,ms ref., $5$-seed check\\
+  Enterprise $\tau_f^{\mathrm{enterprise}}$ unestimated
+};
+
+% Straight horizontal connectors inside Layer 2
+\draw[oarr, oiPurple] (design.east) -- (walsh.west);
+\draw[oarr, oiGreen]  (walsh.east)  -- (gate.west);
+\draw[oarr, oiSlate]  (gate.east)   -- (bound.west);
+
+\node[hdr, text=oiGreen] (L2title) at ($(design.north west) + (0, 0.45cm)$)
+  {Layer 2: Walsh--Hadamard Mechanism Attribution \& Falsification Boundary};
+\begin{scope}[on background layer]
+  \node[layerframe=oiGreen, fit=(L2title)(design)(walsh)(gate)(bound)] (L2box) {};
+\end{scope}
+
+% =====================================================================
+% OBSERVABLE TELEMETRY BOUNDARY & STRICT ORTHOGONAL BUS (L1 -> L2)
+% =====================================================================
+\coordinate (busY) at ($(L1box.south)!0.30!(L2box.north)$);
+\coordinate (bndY) at ($(L1box.south)!0.70!(L2box.north)$);
+\coordinate (leftGutter) at ($(L1box.west) + (-0.55cm, 0)$);
+
+% Boundary line cleanly between busY and L2box.north
+\draw[oiOrange, dashed, line width=1.25pt]
+  ($(L1box.west |- bndY)$) -- ($(L1box.east |- bndY)$);
+\node[lblpill, text=oiOrange, draw=oiOrange, line width=0.8pt]
+  at ($(L1box.west |- bndY)!0.50!(L1box.east |- bndY)$)
+  {Observable Telemetry Boundary (Stage Latencies + HTTP~403 Rate; Zero Circular Sleeps)};
+
+% Strict orthogonal bus: tel.south -> busY -> leftGutter -> design.west
+\draw[oarr, oiSlate, line width=1.25pt]
+  (tel.south) -- (tel.south |- busY) -- (leftGutter |- busY) |- (design.west);
+\node[lblpill, text=oiSlate, draw=oiSlate!70, line width=0.7pt]
+  at ($(tel.south |- busY)!0.50!(leftGutter |- busY)$)
+  {Block telemetry ($Y_{bf}(a),\, C_{bf}(a),\, U_{\mathrm{block}}$)};
+
+\end{tikzpicture}
+\end{document}

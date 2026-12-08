@@ -1,0 +1,25 @@
+{
+  "status": "EXECUTED_SYNTHETIC_P2_SMOKE",
+  "n_replicates": 30,
+  "n_observations": 480,
+  "arms": 16,
+  "estimands": {
+    "full_vs_no_control_downtime_ate_minutes": -52.67862577735321,
+    "bootstrap_95_ci_minutes": [
+      -53.62595808800708,
+      -51.75661173798757
+    ],
+    "negative_control_ate": 0.0
+  },
+  "descriptive": {
+    "no_control_mean_downtime": 89.0107090149106,
+    "full_bundle_mean_downtime": 36.3320832375574,
+    "no_control_clean_recovery": 0,
+    "full_bundle_clean_recovery": 1
+  },
+  "limitations": [
+    "synthetic data-generating process",
+    "no Docker fault execution in this stage",
+    "no enterprise or external telemetry validation"
+  ]
+}

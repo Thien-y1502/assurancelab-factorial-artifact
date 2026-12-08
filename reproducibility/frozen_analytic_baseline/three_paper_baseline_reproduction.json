@@ -1,0 +1,307 @@
+{
+  "status": "EXECUTED_MULTI_SEED_BASELINE_REPRODUCTION",
+  "seed_count": 5,
+  "tracks": {
+    "T1_validity": {
+      "n": 8,
+      "metrics": {
+        "manual-checklist": {
+          "n": 8.0,
+          "accuracy": 0.25,
+          "false_assurance_rate": 0.625,
+          "false_rejection_rate": 0.0
+        },
+        "static-crosswalk": {
+          "n": 8.0,
+          "accuracy": 0.375,
+          "false_assurance_rate": 0.625,
+          "false_rejection_rate": 0.0
+        },
+        "risk-score": {
+          "n": 8.0,
+          "accuracy": 0.25,
+          "false_assurance_rate": 0.625,
+          "false_rejection_rate": 0.0
+        },
+        "rule-match": {
+          "n": 8.0,
+          "accuracy": 0.25,
+          "false_assurance_rate": 0.625,
+          "false_rejection_rate": 0.0
+        },
+        "assurancelab": {
+          "n": 8.0,
+          "accuracy": 1.0,
+          "false_assurance_rate": 0.0,
+          "false_rejection_rate": 0.0
+        }
+      }
+    },
+    "T2_causal": {
+      "seeds": [
+        20261029,
+        20261030,
+        20261031,
+        20261032,
+        20261033
+      ],
+      "paired_ate": {
+        "n": 5.0,
+        "mean": -53.23194504754425,
+        "sd": 0.6579869102842191,
+        "min": -54.42312032617966,
+        "max": -52.67862577735321,
+        "ci95_t": [
+          -54.04881272837001,
+          -52.41507736671849
+        ]
+      },
+      "naive_unpaired_difference": {
+        "n": 5.0,
+        "mean": -53.23194504754425,
+        "sd": 0.6579869102842228,
+        "min": -54.423120326179664,
+        "max": -52.678625777353204,
+        "ci95_t": [
+          -54.04881272837001,
+          -52.41507736671849
+        ]
+      },
+      "arms": 16
+    },
+    "T1_temporal": {
+      "seeds": [
+        20261029,
+        20261030,
+        20261031,
+        20261032,
+        20261033
+      ],
+      "mean_detection_latency_minutes": {
+        "fixed-ttl": {
+          "n": 5.0,
+          "mean": 28.375555555555554,
+          "sd": 1.23257534264995,
+          "min": 26.13888888888889,
+          "max": 29.86111111111111,
+          "ci95_t": [
+            26.845356480381604,
+            29.905754630729504
+          ]
+        },
+        "periodic-15m": {
+          "n": 5.0,
+          "mean": 6.958888888888889,
+          "sd": 0.186540962965772,
+          "min": 6.694444444444445,
+          "max": 7.222222222222222,
+          "ci95_t": [
+            6.727304823286379,
+            7.190472954491399
+          ]
+        },
+        "validity-aware-event": {
+          "n": 5.0,
+          "mean": 1.1666666666666667,
+          "sd": 0.0,
+          "min": 1.1666666666666667,
+          "max": 1.1666666666666667,
+          "ci95_t": [
+            1.1666666666666667,
+            1.1666666666666667
+          ]
+        }
+      }
+    },
+    "T3_plan_outcome": {
+      "seeds": [
+        20261029,
+        20261030,
+        20261031,
+        20261032,
+        20261033
+      ],
+      "document_only_accuracy": {
+        "n": 5.0,
+        "mean": 0.5,
+        "sd": 0.0,
+        "min": 0.5,
+        "max": 0.5,
+        "ci95_t": [
+          0.5,
+          0.5
+        ]
+      },
+      "executed_verifier_accuracy": {
+        "n": 5.0,
+        "mean": 0.9666666666666667,
+        "sd": 0.010540925533894595,
+        "min": 0.95,
+        "max": 0.975,
+        "ci95_t": [
+          0.9535804771695077,
+          0.9797528561638257
+        ]
+      }
+    },
+    "T3_transport": {
+      "seeds": [
+        20261029,
+        20261030,
+        20261031,
+        20261032,
+        20261033
+      ],
+      "held_out": {
+        "ecommerce": {
+          "static_crosswalk": {
+            "n": 5.0,
+            "mean": 0.35,
+            "sd": 0.07745966692414834,
+            "min": 0.3,
+            "max": 0.5,
+            "ci95_t": [
+              0.2538365391637759,
+              0.44616346083622405
+            ]
+          },
+          "pooled_risk": {
+            "n": 5.0,
+            "mean": 0.65,
+            "sd": 0.07745966692414832,
+            "min": 0.5,
+            "max": 0.7,
+            "ci95_t": [
+              0.553836539163776,
+              0.7461634608362241
+            ]
+          },
+          "semantic_contract": {
+            "n": 5.0,
+            "mean": 1.0,
+            "sd": 0.0,
+            "min": 1.0,
+            "max": 1.0,
+            "ci95_t": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "saas_control_plane": {
+          "static_crosswalk": {
+            "n": 5.0,
+            "mean": 0.38,
+            "sd": 0.09273618495495706,
+            "min": 0.3,
+            "max": 0.55,
+            "ci95_t": [
+              0.26487127760632445,
+              0.49512872239367556
+            ]
+          },
+          "pooled_risk": {
+            "n": 5.0,
+            "mean": 0.7,
+            "sd": 0.07745966692414832,
+            "min": 0.65,
+            "max": 0.85,
+            "ci95_t": [
+              0.6038365391637759,
+              0.796163460836224
+            ]
+          },
+          "semantic_contract": {
+            "n": 5.0,
+            "mean": 1.0,
+            "sd": 0.0,
+            "min": 1.0,
+            "max": 1.0,
+            "ci95_t": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "healthcare_scheduling": {
+          "static_crosswalk": {
+            "n": 5.0,
+            "mean": 0.39,
+            "sd": 0.08,
+            "min": 0.25,
+            "max": 0.5,
+            "ci95_t": [
+              0.29068280471136937,
+              0.48931719528863066
+            ]
+          },
+          "pooled_risk": {
+            "n": 5.0,
+            "mean": 0.95,
+            "sd": 0.0632455532033676,
+            "min": 0.85,
+            "max": 1.0,
+            "ci95_t": [
+              0.8714828630170457,
+              1.0285171369829542
+            ]
+          },
+          "semantic_contract": {
+            "n": 5.0,
+            "mean": 1.0,
+            "sd": 0.0,
+            "min": 1.0,
+            "max": 1.0,
+            "ci95_t": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "regulated_processing": {
+          "static_crosswalk": {
+            "n": 5.0,
+            "mean": 0.38,
+            "sd": 0.07483314773547883,
+            "min": 0.25,
+            "max": 0.45,
+            "ci95_t": [
+              0.28709727065365626,
+              0.47290272934634375
+            ]
+          },
+          "pooled_risk": {
+            "n": 5.0,
+            "mean": 0.39,
+            "sd": 0.08602325267042628,
+            "min": 0.25,
+            "max": 0.5,
+            "ci95_t": [
+              0.2832051476896007,
+              0.4967948523103993
+            ]
+          },
+          "semantic_contract": {
+            "n": 5.0,
+            "mean": 1.0,
+            "sd": 0.0,
+            "min": 1.0,
+            "max": 1.0,
+            "ci95_t": [
+              1.0,
+              1.0
+            ]
+          }
+        }
+      },
+      "train_test_overlap": 0,
+      "held_out_threshold_use": false
+    }
+  },
+  "limitations": [
+    "synthetic generators",
+    "local package baselines",
+    "no enterprise data",
+    "not a claim of external validity"
+  ]
+}

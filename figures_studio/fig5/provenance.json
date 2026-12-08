@@ -1,0 +1,40 @@
+{
+  "stem": "fig5",
+  "preset": "ieee_journal",
+  "style_version": "V2_LaTeX_Serif_Ortho",
+  "generated_utc": "2026-12-08T17:46:23.591559+00:00",
+  "dpi_png": 600,
+  "outputs": {
+    "pdf": {
+      "file": "fig5.pdf",
+      "sha256": "a035492781d5bc18596a401be573ab4617536a8599c0b91d39d1555d9d080995"
+    },
+    "svg": {
+      "file": "fig5.svg",
+      "sha256": "e2030899e72cec6e336764eda84143b6277caf9296601a98cf1172e762a29699"
+    },
+    "png": {
+      "file": "fig5.png",
+      "sha256": "1384440474429f6d6286fa3933897b1fe59e3920b4d1e89a00a389837968aad8"
+    }
+  },
+  "source_csvs": [
+    {
+      "path": "docker_compose_arm_means.csv",
+      "sha256": "7917e5caeb437ffd2ea9499f6227e5b77118ff0654d0f9f681349decd46afa14"
+    },
+    {
+      "path": "docker_compose_iam_boundary.csv",
+      "sha256": "716b5b601b40da1440ff0472226e1ccd8900deef6be75ba3d8b81effeb3e3af9"
+    },
+    {
+      "path": "iam_auth_boundary.csv",
+      "sha256": "8b25cb21c3ce47ddee21aee4ec300c2e503d847837922350c3236392872c823d"
+    },
+    {
+      "path": "plot_data.csv",
+      "sha256": "8a86d4393f884153f5882a9c4bef223aba7c889b5db83fa8af03696c8b300539"
+    }
+  ],
+  "notes": "Stage-wise Docker Compose latency breakdown and dual-substrate IAM HTTP 403 boundary enforcement."
+}

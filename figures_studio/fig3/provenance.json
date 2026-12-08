@@ -1,0 +1,40 @@
+{
+  "stem": "fig3",
+  "preset": "ieee_journal",
+  "style_version": "V2_LaTeX_Serif_Ortho",
+  "generated_utc": "2026-12-08T17:42:50.433901+00:00",
+  "dpi_png": 600,
+  "outputs": {
+    "pdf": {
+      "file": "fig3.pdf",
+      "sha256": "2371772abd03b8955759642cda3c9ba68fb7af05cba02bd200015c435b059a96"
+    },
+    "svg": {
+      "file": "fig3.svg",
+      "sha256": "183c04ebb4c793f05943e7de8e6a616e31c9d8baf5d0574aa8ef6d7c9db9904b"
+    },
+    "png": {
+      "file": "fig3.png",
+      "sha256": "1b6b688649bdb68ffe9da65ee2eafcf7c1faebd6819849c15c664ce4cda4511c"
+    }
+  },
+  "source_csvs": [
+    {
+      "path": "docker_compose_arm_means.csv",
+      "sha256": "7917e5caeb437ffd2ea9499f6227e5b77118ff0654d0f9f681349decd46afa14"
+    },
+    {
+      "path": "dynamic_arm_means.csv",
+      "sha256": "f29992e809894fb988caf0d6c474f76243e693098edab43d2caee2e9e493785d"
+    },
+    {
+      "path": "p2_causal_docker_1920.json",
+      "sha256": "cb2d0b9870da68d6a6edd0eba42c45c4fd8263301182bfb8f394c29149a845b5"
+    },
+    {
+      "path": "plot_data.csv",
+      "sha256": "3379c72b7b549193298551dae24829b73ddf1064adf9906338b472a216a16434"
+    }
+  ],
+  "notes": "16-arm mean RTO difference surface across Docker Compose + tc netem, Localhost HTTP, and Analytic 40/120ms reference."
+}

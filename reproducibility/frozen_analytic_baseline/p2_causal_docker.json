@@ -1,0 +1,78 @@
+{
+  "status": "EXECUTED_DOCKER_P2_INTERVENTION",
+  "n": 1920,
+  "full_vs_no_control": {
+    "benign_probe": {
+      "n_control": 30,
+      "n_full": 30,
+      "paired_n": 30,
+      "pairing_key": "pair_id",
+      "control_mean_rto_seconds": 0.035217763600030594,
+      "full_mean_rto_seconds": 0.03442126700007672,
+      "paired_rto_difference_seconds": -0.0007964965999538739,
+      "paired_difference_95_ci_seconds": [
+        -0.003571551486153567,
+        0.0019785582862458196
+      ]
+    },
+    "dependency_latency": {
+      "n_control": 30,
+      "n_full": 30,
+      "paired_n": 30,
+      "pairing_key": "pair_id",
+      "control_mean_rto_seconds": 1.3547290039999704,
+      "full_mean_rto_seconds": 1.2732560884666326,
+      "paired_rto_difference_seconds": -0.08147291553333767,
+      "paired_difference_95_ci_seconds": [
+        -0.08358179190165997,
+        -0.07936403916501537
+      ]
+    },
+    "inventory_outage": {
+      "n_control": 30,
+      "n_full": 30,
+      "paired_n": 30,
+      "pairing_key": "pair_id",
+      "control_mean_rto_seconds": 0.15785837239999032,
+      "full_mean_rto_seconds": 0.07765942236672647,
+      "paired_rto_difference_seconds": -0.08019895003326383,
+      "paired_difference_95_ci_seconds": [
+        -0.08321945317429917,
+        -0.07717844689222848
+      ]
+    },
+    "payment_outage": {
+      "n_control": 30,
+      "n_full": 30,
+      "paired_n": 30,
+      "pairing_key": "pair_id",
+      "control_mean_rto_seconds": 0.15614272090000061,
+      "full_mean_rto_seconds": 0.07610864033334414,
+      "paired_rto_difference_seconds": -0.08003408056665648,
+      "paired_difference_95_ci_seconds": [
+        -0.08304406201184808,
+        -0.07702409912146488
+      ]
+    }
+  },
+  "matched_budget_all": true,
+  "limitations": [
+    "local Docker range",
+    "three injected fault families plus one benign probe",
+    "no enterprise recovery action",
+    "30 paired observations per family; no enterprise validation"
+  ],
+  "negative_control": {
+    "n_control": 30,
+    "n_full": 30,
+    "paired_n": 30,
+    "pairing_key": "pair_id",
+    "control_mean_rto_seconds": 0.035217763600030594,
+    "full_mean_rto_seconds": 0.03442126700007672,
+    "paired_rto_difference_seconds": -0.0007964965999538739,
+    "paired_difference_95_ci_seconds": [
+      -0.003571551486153567,
+      0.0019785582862458196
+    ]
+  }
+}

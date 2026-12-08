@@ -1,0 +1,124 @@
+services:
+  auth:
+    build:
+      context: ..
+      dockerfile: experiments/Dockerfile.causal
+    command: ["python", "services.py", "--role", "auth", "--host", "0.0.0.0", "--port", "8080"]
+    networks:
+      causal_net:
+        ipv4_address: 10.235.35.10
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health')"]
+      interval: 1s
+      timeout: 2s
+      retries: 20
+
+  payment:
+    build:
+      context: ..
+      dockerfile: experiments/Dockerfile.causal
+    command: ["python", "services.py", "--role", "payment", "--host", "0.0.0.0", "--port", "8080", "--db-path", "/data/payment_active.db", "--bootstrap-db"]
+    cap_add:
+      - NET_ADMIN
+    networks:
+      causal_net:
+        ipv4_address: 10.235.35.11
+    volumes:
+      - service_state:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health')"]
+      interval: 1s
+      timeout: 2s
+      retries: 20
+
+  inventory:
+    build:
+      context: ..
+      dockerfile: experiments/Dockerfile.causal
+    command: ["python", "services.py", "--role", "inventory", "--host", "0.0.0.0", "--port", "8080", "--db-path", "/data/inventory_active.db", "--bootstrap-db"]
+    cap_add:
+      - NET_ADMIN
+    networks:
+      causal_net:
+        ipv4_address: 10.235.35.12
+    volumes:
+      - service_state:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health')"]
+      interval: 1s
+      timeout: 2s
+      retries: 20
+
+  gateway:
+    build:
+      context: ..
+      dockerfile: experiments/Dockerfile.causal
+    command:
+      [
+        "python",
+        "services.py",
+        "--role",
+        "gateway",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8080",
+        "--payment-url",
+        "http://10.235.35.11:8080",
+        "--inventory-url",
+        "http://10.235.35.12:8080",
+        "--auth-url",
+        "http://10.235.35.10:8080",
+        "--slo-s",
+        "0.018",
+      ]
+    networks:
+      causal_net:
+        ipv4_address: 10.235.35.13
+    depends_on:
+      auth:
+        condition: service_healthy
+      payment:
+        condition: service_healthy
+      inventory:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health')"]
+      interval: 1s
+      timeout: 2s
+      retries: 20
+
+  causal-runner:
+    build:
+      context: ..
+      dockerfile: experiments/Dockerfile.causal
+    command: ["sh", "-c", "python run_docker_factorial.py --blocks ${J35_BLOCKS:-30} --seed ${J35_SEED:-20261208}"]
+    cap_add:
+      - NET_ADMIN
+    networks:
+      causal_net:
+        ipv4_address: 10.235.35.14
+    environment:
+      AUTH_URL: http://10.235.35.10:8080
+      PAYMENT_URL: http://10.235.35.11:8080
+      INVENTORY_URL: http://10.235.35.12:8080
+      GATEWAY_URL: http://10.235.35.13:8080
+      STATE_DIR: /data
+      RESULT_DIR: /results
+    depends_on:
+      gateway:
+        condition: service_healthy
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - service_state:/data
+      - ./results:/results
+
+networks:
+  causal_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.235.35.0/24
+
+volumes:
+  service_state:

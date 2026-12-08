@@ -1,0 +1,40 @@
+{
+  "stem": "fig4",
+  "preset": "ieee_journal",
+  "style_version": "V2_LaTeX_Serif_Ortho",
+  "generated_utc": "2026-12-08T17:42:52.891446+00:00",
+  "dpi_png": 600,
+  "outputs": {
+    "pdf": {
+      "file": "fig4.pdf",
+      "sha256": "a4065c456e214eee98a744d7432eb359566e41d5d8261fb8fddd06f31eaf7d44"
+    },
+    "svg": {
+      "file": "fig4.svg",
+      "sha256": "af54dcaa7418621968342b36b4123e0c7d7032dbd1c517891445159199203c8a"
+    },
+    "png": {
+      "file": "fig4.png",
+      "sha256": "94949b787203fdcfdabbd5a29f5a53946dc0987f68dcfb0184f51639f3c7ade4"
+    }
+  },
+  "source_csvs": [
+    {
+      "path": "docker_compose_walsh_effects.csv",
+      "sha256": "45d6e411145bf64ae64a49812ec4f1ec6c715f885a13ae4d2fc8aac65a7b440a"
+    },
+    {
+      "path": "dynamic_walsh_effects.csv",
+      "sha256": "ea897d736f81b9cad9e0ada215e5b99b625779551986fb99cb7c8e0efd8df175"
+    },
+    {
+      "path": "p2_causal_docker_1920.json",
+      "sha256": "cb2d0b9870da68d6a6edd0eba42c45c4fd8263301182bfb8f394c29149a845b5"
+    },
+    {
+      "path": "plot_data.csv",
+      "sha256": "1673132a1eb29a9f518bcf6e8f81a66763e6ca223681497a0c1fdf681c69eb38"
+    }
+  ],
+  "notes": "Walsh-Hadamard main effects and 2nd-order interactions in Docker Compose + tc netem vs Analytic 40/120ms reference."
+}

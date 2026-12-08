@@ -1,0 +1,95 @@
+{
+  "status": "EXECUTED_LOCAL_MULTIPROCESS_HTTP_TIER2",
+  "replicates": 30,
+  "total_observations": 1920,
+  "clean_recovery_true": 1888,
+  "seed": 20261208,
+  "paired_contrasts": [
+    {
+      "fault": "payment_outage",
+      "paired_n": 30,
+      "empty_mean_s": 0.7367234833344507,
+      "full_mean_s": 0.49380212333247375,
+      "paired_diff_s": -0.24292136000197692,
+      "paired_diff_ms": -242.92136000197692,
+      "paired_sd_ms": 76.45359884050657,
+      "student_ci_lo_ms": -271.46960798153805,
+      "student_ci_hi_ms": -214.37311202241577,
+      "boot_ci_lo_ms": -271.1972666652097,
+      "boot_ci_hi_ms": -216.41368999068314,
+      "sign_flip_p": 4.999750012499375e-05,
+      "det_diff_ms": -48.052379997291915,
+      "restore_diff_ms": -21.24275999958627,
+      "actuation_diff_ms": -175.4935766667283
+    },
+    {
+      "fault": "inventory_outage",
+      "paired_n": 30,
+      "empty_mean_s": 0.741872646661553,
+      "full_mean_s": 0.5288374733257418,
+      "paired_diff_s": -0.21303517333581112,
+      "paired_diff_ms": -213.03517333581112,
+      "paired_sd_ms": 86.6523444039721,
+      "student_ci_lo_ms": -245.39169616236356,
+      "student_ci_hi_ms": -180.6786505092587,
+      "boot_ci_lo_ms": -243.06724998944748,
+      "boot_ci_hi_ms": -181.71613667315492,
+      "sign_flip_p": 4.999750012499375e-05,
+      "det_diff_ms": -47.306976665277034,
+      "restore_diff_ms": -16.383456675490983,
+      "actuation_diff_ms": -149.45645665866323
+    },
+    {
+      "fault": "dependency_latency",
+      "paired_n": 30,
+      "empty_mean_s": 0.2852461000011923,
+      "full_mean_s": 0.17461033333286954,
+      "paired_diff_s": -0.11063576666832281,
+      "paired_diff_ms": -110.63576666832282,
+      "paired_sd_ms": 167.4061938112993,
+      "student_ci_lo_ms": -173.14627770665157,
+      "student_ci_hi_ms": -48.12525562999402,
+      "boot_ci_lo_ms": -149.26999333935478,
+      "boot_ci_hi_ms": -43.31405000411905,
+      "sign_flip_p": 0.00034998250087495624,
+      "det_diff_ms": -40.88944999190668,
+      "restore_diff_ms": 0.0,
+      "actuation_diff_ms": -67.39330000515717
+    },
+    {
+      "fault": "benign_probe",
+      "paired_n": 30,
+      "empty_mean_s": 0.0993124133325182,
+      "full_mean_s": 0.09905601000258078,
+      "paired_diff_s": -0.0002564033299374084,
+      "paired_diff_ms": -0.2564033299374084,
+      "paired_sd_ms": 17.107711369142677,
+      "student_ci_lo_ms": -6.644528858833789,
+      "student_ci_hi_ms": 6.131722198958972,
+      "boot_ci_lo_ms": -6.278486658508579,
+      "boot_ci_hi_ms": 5.846743341923381,
+      "sign_flip_p": 0.9339033048347583,
+      "det_diff_ms": -1.436083329220613,
+      "restore_diff_ms": 0.0,
+      "actuation_diff_ms": 0.0
+    }
+  ],
+  "iam_auth_boundary": [
+    {
+      "iam_flag": 0,
+      "probes": 30,
+      "unauth_blocked_count": 0,
+      "unauth_block_rate": 0.0,
+      "admin_authorized_count": 30,
+      "mean_gate_latency_ms": 0.00011999897348384063
+    },
+    {
+      "iam_flag": 1,
+      "probes": 30,
+      "unauth_blocked_count": 30,
+      "unauth_block_rate": 1.0,
+      "admin_authorized_count": 30,
+      "mean_gate_latency_ms": 27.03063333562265
+    }
+  ]
+}

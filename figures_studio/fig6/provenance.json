@@ -1,0 +1,40 @@
+{
+  "stem": "fig6",
+  "preset": "ieee_journal",
+  "style_version": "V2_LaTeX_Serif_Ortho",
+  "generated_utc": "2026-12-08T17:43:57.354029+00:00",
+  "dpi_png": 600,
+  "outputs": {
+    "pdf": {
+      "file": "fig6.pdf",
+      "sha256": "a6c067c3ba11f52488b1c7b938198ce601798a5f39ac001ee10517a0af3bacf1"
+    },
+    "svg": {
+      "file": "fig6.svg",
+      "sha256": "0bcbc7a45075a0b7518f644652d80263c949973221ffbcf7ded3ede9b9c4b90b"
+    },
+    "png": {
+      "file": "fig6.png",
+      "sha256": "31658f152da99763582971fbfc57f60386c0fdf339bd30916bdded6cb274b2be"
+    }
+  },
+  "source_csvs": [
+    {
+      "path": "docker_compose_order_carryover.csv",
+      "sha256": "9d41629001e96d44d42ef73db661a290b5938a8da0af0331bd9834a5a5f0e737"
+    },
+    {
+      "path": "docker_compose_results.csv",
+      "sha256": "c1605ad44ad0076f9c077b9f122a3a126f01949971a588e4d3550725fbb8f9cb"
+    },
+    {
+      "path": "dynamic_http_factorial_raw.csv",
+      "sha256": "eb98fbaccfecf50c035b3ed0101f7249644f8cfe8724ac8f3ab154e41337fa3c"
+    },
+    {
+      "path": "plot_data.csv",
+      "sha256": "2da36f32ba6b6614285f96c4e79d2ae4d394bedecf960e84e0cddf64f8299391"
+    }
+  ],
+  "notes": "Docker Compose execution-order carryover residuals and blockwise contrast stability vs Localhost HTTP latency outlier."
+}

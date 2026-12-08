@@ -1,0 +1,40 @@
+{
+  "stem": "fig2",
+  "preset": "ieee_journal",
+  "style_version": "V2_LaTeX_Serif_Ortho",
+  "generated_utc": "2026-12-08T17:42:46.543970+00:00",
+  "dpi_png": 600,
+  "outputs": {
+    "pdf": {
+      "file": "fig2.pdf",
+      "sha256": "6945c1cf8b87b26cb2b500b84a3aa1a693f3b6dfac2a7f67ca00567c65bd2b1a"
+    },
+    "svg": {
+      "file": "fig2.svg",
+      "sha256": "9f701875509ad9f93dc0a7daa01e29e8cf798e71ecd5d4bf2868ca04a6a4bb59"
+    },
+    "png": {
+      "file": "fig2.png",
+      "sha256": "bdc9befae702a2c7272e5b69c2d44884381c0e065308cddc6d4810d83969d448"
+    }
+  },
+  "source_csvs": [
+    {
+      "path": "docker_compose_results.csv",
+      "sha256": "c1605ad44ad0076f9c077b9f122a3a126f01949971a588e4d3550725fbb8f9cb"
+    },
+    {
+      "path": "dynamic_http_factorial_raw.csv",
+      "sha256": "eb98fbaccfecf50c035b3ed0101f7249644f8cfe8724ac8f3ab154e41337fa3c"
+    },
+    {
+      "path": "p2_causal_docker_1920.json",
+      "sha256": "cb2d0b9870da68d6a6edd0eba42c45c4fd8263301182bfb8f394c29149a845b5"
+    },
+    {
+      "path": "plot_data.csv",
+      "sha256": "78df849ea23a0869ba4cc2a01541d9f46efd377ab088f774c601ee4e3cb45bd7"
+    }
+  ],
+  "notes": "Paired 1111-vs-0000 contrasts across Docker Compose + tc netem, Localhost HTTP, and Analytic 40/120ms reference."
+}

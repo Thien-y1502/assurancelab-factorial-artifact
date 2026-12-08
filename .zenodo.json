@@ -1,0 +1,26 @@
+{
+  "title": "Non-Circular Matched Factorial Evaluation of Cyber-Resilience Controls: Reproducibility Code, Benchmark Data, and Vector Figures (v1.0.0)",
+  "description": "Live 5-container Docker Compose (SIGKILL + named-volume SQLite recovery + Linux kernel tc netem 22ms/6ms), localhost HTTP microservice testbed, Walsh-Hadamard attribution, and V2 vector figures (N=1,920 per substrate).",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "MIT",
+  "version": "1.0.0",
+  "keywords": [
+    "cyber-resilience",
+    "factorial-experiment",
+    "walsh-hadamard",
+    "docker-compose",
+    "tc-netem",
+    "fault-injection"
+  ],
+  "creators": [
+    {
+      "name": "Nguyen, Minh Tuan",
+      "affiliation": "Posts and Telecommunications Institute of Technology (PTIT)"
+    },
+    {
+      "name": "Bui, Phi Hung",
+      "affiliation": "Posts and Telecommunications Institute of Technology (PTIT)"
+    }
+  ]
+}
