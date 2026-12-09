@@ -17,7 +17,7 @@ for cand in (OUT_DIR.parent, STUDIO_DIR):
     if (cand / "q1_figure_kit.py").exists() and str(cand) not in sys.path:
         sys.path.insert(0, str(cand))
 
-from q1_figure_kit import OI, apply_style, export_figure, ortho_callout, place_top_legend, style_axes
+from q1_figure_kit import OI, apply_style, export_figure, add_clean_lateral_callout, place_top_legend, style_axes
 
 DOC_RAW = PAPER_DIR / "experiments" / "results" / "docker_compose_results.csv"
 DYN_RAW = PAPER_DIR / "experiments" / "results" / "dynamic_http_factorial_raw.csv"
@@ -108,10 +108,11 @@ def build_plot_data() -> tuple[list[dict], list[dict]]:
 def main() -> None:
     apply_style("ieee_journal", base_font=9.5, title_font=10.2, tick_font=9.2, legend_font=8.8)
     import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
 
     _, summary_rows = build_plot_data()
     fig, (ax1, ax2) = plt.subplots(
-        1, 2, figsize=(7.16, 4.20), gridspec_kw={"width_ratios": [1.12, 1.0]}, constrained_layout=True
+        1, 2, figsize=(7.16, 3.40), gridspec_kw={"width_ratios": [1.12, 1.0]}, constrained_layout=True
     )
 
     y_pos = np.arange(len(FAULTS))[::-1]
@@ -169,7 +170,6 @@ def main() -> None:
                 marker=mk,
                 edgecolors="white",
                 linewidths=0.35,
-                label=("Docker Compose" if src == "docker_compose" else "Localhost HTTP") if idx == 0 else None,
                 zorder=3,
             )
             ax2.plot([s["mean_ms"], s["mean_ms"]], [y + off - 0.11, y + off + 0.11], color=OI["black"], lw=2.0, zorder=5)
@@ -177,13 +177,15 @@ def main() -> None:
     # Callout for Localhost HTTP block-0 scheduling outlier (+759.1 ms)
     dyn_lat = next(r for r in summary_rows if r["fault"] == "dependency_latency" and r["source"] == "dynamic_http")
     outlier_val = max(dyn_lat["diffs"])
-    ortho_callout(
+    add_clean_lateral_callout(
         ax2,
-        f"Localhost block-0\noutlier (+{outlier_val:.1f} ms)",
         xy=(outlier_val, y_pos[2] - 0.14),
-        xytext=(515, y_pos[0] - 0.15),
+        xytext=(505, y_pos[0] - 0.15),
+        text=f"Localhost block-0\noutlier (+{outlier_val:.1f} ms)",
         color=OI["green"],
-        mode="vh",
+        side="left",
+        ha="center",
+        shrinkB=5.0,
         fontsize=9.0,
     )
 
@@ -195,7 +197,9 @@ def main() -> None:
     ax2.set_xlabel(r"Blockwise paired difference (ms, $B=30$)")
     ax2.set_title("(b) Replicate-Level Dispersion")
     style_axes(ax2, grid="major")
-    place_top_legend(fig, ncol=3, y=1.01, fontsize=8.6)
+    h1, l1 = ax1.get_legend_handles_labels()
+    h_mean = Line2D([0], [0], color=OI["black"], lw=2.0, label="Replicate mean")
+    place_top_legend(fig, handles=h1 + [h_mean], labels=l1 + ["Replicate mean"], ncol=4, fontsize=8.5)
 
     export_figure(
         fig,

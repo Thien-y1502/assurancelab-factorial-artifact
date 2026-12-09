@@ -18,7 +18,7 @@ for cand in (OUT_DIR.parent, STUDIO_DIR):
     if (cand / "q1_figure_kit.py").exists() and str(cand) not in sys.path:
         sys.path.insert(0, str(cand))
 
-from q1_figure_kit import OI, apply_style, export_figure, ortho_callout, place_top_legend, style_axes
+from q1_figure_kit import OI, apply_style, export_figure, add_clean_lateral_callout, place_top_legend, style_axes
 
 DOC_WALSH = PAPER_DIR / "experiments" / "results" / "docker_compose_walsh_effects.csv"
 DYN_WALSH = PAPER_DIR / "experiments" / "results" / "dynamic_walsh_effects.csv"
@@ -121,12 +121,13 @@ def build_plot_data() -> tuple[list[dict], dict]:
 def main() -> None:
     apply_style("ieee_journal", base_font=9.5, title_font=10.2, tick_font=9.0, legend_font=8.8)
     import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
 
     _, ctx = build_plot_data()
     doc_rows, ana_rows = ctx["doc"], ctx["ana"]
     terms_1, terms_2 = ctx["terms_1"], ctx["terms_2"]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.16, 4.20), constrained_layout=True)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.16, 3.45), constrained_layout=True)
     offsets = [-0.24, -0.08, 0.08, 0.24]
 
     # Panel (a): Main Effects (Docker Compose solid markers vs Analytic hollow markers)
@@ -147,7 +148,7 @@ def main() -> None:
             elinewidth=1.35,
             capsize=2.8,
             markersize=5.2,
-            label=f"{FAULT_LABELS[f]} (Docker)",
+            label=FAULT_LABELS[f],
         )
         ays = [ana_rows[(f, t)]["effect_ms"] for t in terms_1]
         ax1.scatter(
@@ -159,7 +160,6 @@ def main() -> None:
             linewidths=1.15,
             s=30,
             zorder=3,
-            label="Analytic 40/120 ms (open)" if f_idx == 0 else None,
         )
 
     ax1.axhline(0.0, color=OI["slate"], linestyle="--", linewidth=1.0)
@@ -209,33 +209,39 @@ def main() -> None:
             zorder=3,
         )
 
-    ortho_callout(
+    add_clean_lateral_callout(
         ax2,
-        "Analytic Boolean\n" + r"saturation ($+80.8$ ms)",
         xy=(0 - 0.05, ana_rows[("inventory_outage", "health x runbook")]["effect_ms"]),
-        xytext=(2.35, 68.0),
+        xytext=(2.45, 72.0),
+        text="Analytic Boolean\n" + r"saturation ($+80.8$ ms)",
         color=OI["orange"],
-        mode="hv",
+        side="right",
+        ha="center",
+        shrinkB=5.0,
         fontsize=9.0,
     )
-    ortho_callout(
+    add_clean_lateral_callout(
         ax2,
-        "Docker concurrency\n" + r"($I{\times}R = -21.0$ ms)",
         xy=(3 - 0.24, doc_rows[("payment_outage", "iam x runbook")]["effect_ms"]),
-        xytext=(3.2, -46.0),
+        xytext=(2.05, -52.0),
+        text="Docker concurrency\n" + r"($I{\times}R = -21.0$ ms)",
         color=OI["blue"],
-        mode="vh",
+        side="left",
+        ha="center",
+        shrinkB=5.0,
         fontsize=9.0,
     )
 
     ax2.axhline(0.0, color=OI["slate"], linestyle="--", linewidth=1.0)
     ax2.set_xticks(x2)
     ax2.set_xticklabels(term2_labels, fontsize=9.0)
-    ax2.set_ylim(-64, 96)
+    ax2.set_ylim(-68, 96)
     ax2.set_ylabel(r"Interaction $4\beta_{\{j,k\},f}$ (ms, 95% CI)")
     ax2.set_title("(b) Second-Order Interactions")
     style_axes(ax2, grid="major")
-    place_top_legend(fig, y=1.01, fontsize=8.5)
+    h1, l1 = ax1.get_legend_handles_labels()
+    h_open = Line2D([0], [0], marker="o", color="none", markerfacecolor="none", markeredgecolor=OI["slate"], markeredgewidth=1.2, markersize=5.6, label="Analytic 40/120 ms (open)")
+    place_top_legend(fig, handles=h1 + [h_open], labels=l1 + ["Analytic 40/120 ms (open)"], ncol=5, fontsize=8.5)
 
     export_figure(
         fig,

@@ -14,7 +14,7 @@ for cand in (OUT_DIR.parent, STUDIO_DIR):
     if (cand / "q1_figure_kit.py").exists() and str(cand) not in sys.path:
         sys.path.insert(0, str(cand))
 
-from q1_figure_kit import OI, apply_style, export_figure, ortho_callout, place_top_legend, style_axes
+from q1_figure_kit import OI, apply_style, export_figure, add_clean_lateral_callout, place_top_legend, style_axes
 
 DOC_ORDER = PAPER_DIR / "experiments" / "results" / "docker_compose_order_carryover.csv"
 DOC_RAW = PAPER_DIR / "experiments" / "results" / "docker_compose_results.csv"
@@ -92,10 +92,10 @@ def main() -> None:
         w.writeheader()
         w.writerows(plot_rows)
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.16, 4.15), constrained_layout=True)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.16, 3.40), constrained_layout=True)
 
     # Panel (a): Within-block execution order residual RTO (Docker Compose)
-    offsets = [-0.18, -0.06, 0.06, 0.18]
+    offsets = [-0.24, -0.08, 0.08, 0.24]
     for f_idx, f in enumerate(FAULTS):
         sub = sorted([r for r in order_rows if r["fault"] == f], key=lambda x: int(x["order_index"]))
         xs = np.array([int(r["order_index"]) for r in sub]) + offsets[f_idx]
@@ -109,11 +109,11 @@ def main() -> None:
             fmt=FAULT_MARKERS[f] + "-",
             color=FAULT_COLORS[f],
             ecolor=FAULT_COLORS[f],
-            elinewidth=1.0,
-            capsize=2.0,
-            markersize=3.8,
-            linewidth=1.1,
-            alpha=0.9,
+            elinewidth=0.90,
+            capsize=1.8,
+            markersize=3.6,
+            linewidth=1.05,
+            alpha=0.82,
             label=FAULT_LABELS[f],
         )
 
@@ -137,7 +137,6 @@ def main() -> None:
             linewidth=1.25,
             markersize=3.6,
             alpha=0.9,
-            label=f"{FAULT_LABELS[f]} (Docker)",
         )
 
     dyn_bs = sorted(dyn_fb["dependency_latency"])
@@ -151,13 +150,15 @@ def main() -> None:
         alpha=0.85,
         label="Localhost lat.",
     )
-    ortho_callout(
+    add_clean_lateral_callout(
         ax2,
-        f"Localhost b=0\n(+{dyn_vals[0]:.1f} ms)",
         xy=(0, dyn_vals[0]),
-        xytext=(7.2, 460.0),
+        xytext=(12.5, 680.0),
+        text=f"Localhost $b = 0$\n(+{dyn_vals[0]:.1f} ms)",
         color=OI["slate"],
-        mode="hv",
+        side="right",
+        ha="center",
+        shrinkB=5.0,
         fontsize=9.0,
     )
 
@@ -167,7 +168,7 @@ def main() -> None:
     ax2.set_ylabel("Paired contrast (ms)")
     ax2.set_title("(b) Cross-Block Contrast Stability")
     style_axes(ax2, grid="major")
-    place_top_legend(fig, ncol=3, y=1.01, fontsize=8.5)
+    place_top_legend(fig, ncol=5, fontsize=8.5)
 
     export_figure(
         fig,

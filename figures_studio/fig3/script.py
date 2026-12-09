@@ -85,8 +85,15 @@ def draw_panel(ax, mat: np.ndarray, title: str, vmin: float, vmax: float, show_y
     for i in range(mat.shape[0]):
         for j in range(mat.shape[1]):
             val = mat[i, j]
-            txt_col = "white" if val < (vmin + 0.36 * (vmax - vmin)) else "#111827"
-            ax.text(j, i, f"{val:+.0f}", ha="center", va="center", fontsize=8.5, color=txt_col)
+            rounded = int(round(val))
+            if abs(val) < 0.5 or rounded == 0:
+                lbl_s = "0"
+            elif rounded < 0:
+                lbl_s = f"\u2212{abs(rounded)}"
+            else:
+                lbl_s = f"+{rounded}"
+            txt_col = "white" if val <= -135.0 else "#111827"
+            ax.text(j, i, lbl_s, ha="center", va="center", fontsize=8.5, color=txt_col)
     return im
 
 

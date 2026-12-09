@@ -14,7 +14,7 @@ for cand in (OUT_DIR.parent, STUDIO_DIR):
     if (cand / "q1_figure_kit.py").exists() and str(cand) not in sys.path:
         sys.path.insert(0, str(cand))
 
-from q1_figure_kit import OI, apply_style, export_figure, place_top_legend, style_axes
+from q1_figure_kit import OI, apply_style, export_figure, place_panel_top_legend, style_axes
 
 DOC_MEANS = PAPER_DIR / "experiments" / "results" / "docker_compose_arm_means.csv"
 DOC_IAM = PAPER_DIR / "experiments" / "results" / "docker_compose_iam_boundary.csv"
@@ -90,7 +90,7 @@ def main() -> None:
         w.writerows(plot_rows)
 
     fig, (ax1, ax2) = plt.subplots(
-        1, 2, figsize=(7.16, 4.15), gridspec_kw={"width_ratios": [1.38, 1.0]}, constrained_layout=True
+        1, 2, figsize=(7.16, 3.45), gridspec_kw={"width_ratios": [1.38, 1.0]}, constrained_layout=True
     )
 
     # Panel (a): Stacked Stage Breakdown (Docker Compose + tc netem)
@@ -121,12 +121,14 @@ def main() -> None:
     for g_idx, f in enumerate(FAULTS):
         ax1.text(g_idx * 4 + 1.5, 835, FAULT_LABELS[f], ha="center", va="bottom", fontsize=9.0, fontweight="bold", color=OI["slate"])
 
+    ax1.text(13.5, 135, "< 3 ms\n(no fault)", ha="center", va="center", fontsize=8.6, color=OI["slate"])
     ax1.set_xticks(x)
     ax1.set_xticklabels(labels, rotation=55, ha="right", fontsize=9.0)
     ax1.set_ylim(0, 910)
     ax1.set_ylabel(r"Mean stage latency (ms, $B=30$)")
     ax1.set_title("(a) Docker Compose Stage Breakdown")
     style_axes(ax1, grid="major")
+    place_panel_top_legend(ax1, ncol=2, fontsize=8.5, pad=4.0)
 
     # Panel (b): Dual-Substrate IAM Authorization Boundary vs Gate Overhead
     x2 = np.arange(2)
@@ -144,13 +146,14 @@ def main() -> None:
     for bar, val in zip(b2, doc_lat):
         ax2_r.text(bar.get_x() + bar.get_width() / 2.0, val + 0.8, f"{val:.2f}", ha="center", va="bottom", fontsize=9.0, fontweight="bold", color=OI["green"])
     for bar, val in zip(b3, dyn_lat):
-        ax2_r.text(bar.get_x() + bar.get_width() / 2.0, val + 0.8, f"{val:.1f}", ha="center", va="bottom", fontsize=9.0, fontweight="bold", color=OI["orange"])
+        ax2_r.text(bar.get_x() + bar.get_width() / 2.0, val + 0.8, f"{val:.2f}", ha="center", va="bottom", fontsize=9.0, fontweight="bold", color=OI["orange"])
 
     ax2.set_xticks(x2)
     ax2.set_xticklabels([r"$I = 0$" + "\n(Unauth.)", r"$I = 1$" + "\n(HMAC Gate)"], fontsize=9.0)
     ax2.set_xlim(-0.48, 1.48)
-    ax2.set_ylim(0, 128)
-    ax2_r.set_ylim(0, 36)
+    ax2.set_yticks([0, 20, 40, 60, 80, 100])
+    ax2.set_ylim(0, 114)
+    ax2_r.set_ylim(0, 34)
     ax2.set_ylabel("Unauthorized block rate (%)", color=OI["blue"])
     ax2_r.set_ylabel("Mean gate latency (ms)", color=OI["orange"])
     ax2.set_title("(b) IAM Security Boundary")
@@ -158,7 +161,9 @@ def main() -> None:
     ax2_r.spines["top"].set_visible(False)
     ax2.grid(True, axis="y", linestyle=":", alpha=0.45)
 
-    place_top_legend(fig, ncol=4, y=1.01, fontsize=8.5)
+    h1, l1 = ax2.get_legend_handles_labels()
+    h2, l2 = ax2_r.get_legend_handles_labels()
+    place_panel_top_legend(ax2, handles=h1 + h2, labels=l1 + l2, ncol=2, fontsize=8.5, pad=4.0)
 
     export_figure(
         fig,
