@@ -2,7 +2,7 @@
 
 **Public Reproducibility Code, Benchmark Data, and Publication Figure Artifact (`v1.0.0`)**
 
-Live 5-container Docker Compose (SIGKILL + named-volume SQLite recovery + Linux kernel tc netem 22ms/6ms), localhost HTTP microservice testbed, Walsh-Hadamard attribution, and V2 vector figures (N=1,920 per substrate).
+Live 5-container Docker Compose (SIGKILL + SQLite recovery + tc netem), localhost HTTP microservice testbed, Walsh-Hadamard 60-contrast Holm attribution, and V2 vector figures.
 
 ## Repository Structure
 
