@@ -14,7 +14,7 @@ for cand in (OUT_DIR.parent, STUDIO_DIR):
     if (cand / "q1_figure_kit.py").exists() and str(cand) not in sys.path:
         sys.path.insert(0, str(cand))
 
-from q1_figure_kit import OI, apply_style, export_figure, ortho_callout, style_axes
+from q1_figure_kit import OI, apply_style, export_figure, ortho_callout, place_top_legend, style_axes
 
 DOC_ORDER = PAPER_DIR / "experiments" / "results" / "docker_compose_order_carryover.csv"
 DOC_RAW = PAPER_DIR / "experiments" / "results" / "docker_compose_results.csv"
@@ -92,7 +92,7 @@ def main() -> None:
         w.writeheader()
         w.writerows(plot_rows)
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.16, 3.60), constrained_layout=True)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.16, 4.15), constrained_layout=True)
 
     # Panel (a): Within-block execution order residual RTO (Docker Compose)
     offsets = [-0.18, -0.06, 0.06, 0.18]
@@ -124,7 +124,6 @@ def main() -> None:
     ax1.set_ylabel("Arm-centered residual (ms, 95% CI)")
     ax1.set_title("(a) Docker Order Carryover Check")
     style_axes(ax1, grid="major")
-    ax1.legend(loc="upper center", fontsize=8.5, ncol=2, frameon=True)
 
     # Panel (b): Blockwise stability (Docker Compose vs Localhost HTTP block-0 outlier)
     for f in FAULTS:
@@ -168,7 +167,7 @@ def main() -> None:
     ax2.set_ylabel("Paired contrast (ms)")
     ax2.set_title("(b) Cross-Block Contrast Stability")
     style_axes(ax2, grid="major")
-    ax2.legend(loc="upper right", fontsize=8.5, ncol=1, frameon=True)
+    place_top_legend(fig, ncol=3, y=1.01, fontsize=8.5)
 
     export_figure(
         fig,

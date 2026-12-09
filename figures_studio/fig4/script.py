@@ -18,7 +18,7 @@ for cand in (OUT_DIR.parent, STUDIO_DIR):
     if (cand / "q1_figure_kit.py").exists() and str(cand) not in sys.path:
         sys.path.insert(0, str(cand))
 
-from q1_figure_kit import OI, apply_style, export_figure, ortho_callout, style_axes
+from q1_figure_kit import OI, apply_style, export_figure, ortho_callout, place_top_legend, style_axes
 
 DOC_WALSH = PAPER_DIR / "experiments" / "results" / "docker_compose_walsh_effects.csv"
 DYN_WALSH = PAPER_DIR / "experiments" / "results" / "dynamic_walsh_effects.csv"
@@ -126,7 +126,7 @@ def main() -> None:
     doc_rows, ana_rows = ctx["doc"], ctx["ana"]
     terms_1, terms_2 = ctx["terms_1"], ctx["terms_2"]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.16, 3.70), constrained_layout=True)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.16, 4.20), constrained_layout=True)
     offsets = [-0.24, -0.08, 0.08, 0.24]
 
     # Panel (a): Main Effects (Docker Compose solid markers vs Analytic hollow markers)
@@ -169,7 +169,6 @@ def main() -> None:
     ax1.set_ylabel(r"Main effect $2\beta_{\{j\},f}$ (ms, 95% CI)")
     ax1.set_title("(a) Walsh Main Effects (Docker vs. Analytic)")
     style_axes(ax1, grid="major")
-    ax1.legend(loc="lower left", fontsize=8.5, ncol=1, frameon=True)
 
     # Panel (b): Second-Order Interactions (Docker Compose solid vs Analytic open)
     x2 = np.arange(len(terms_2))
@@ -236,6 +235,7 @@ def main() -> None:
     ax2.set_ylabel(r"Interaction $4\beta_{\{j,k\},f}$ (ms, 95% CI)")
     ax2.set_title("(b) Second-Order Interactions")
     style_axes(ax2, grid="major")
+    place_top_legend(fig, y=1.01, fontsize=8.5)
 
     export_figure(
         fig,

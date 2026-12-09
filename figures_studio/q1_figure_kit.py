@@ -14,10 +14,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
 import matplotlib
 matplotlib.use("Agg")
@@ -124,6 +125,135 @@ def style_axes(ax, grid: str = "major") -> None:
     ax.spines["right"].set_visible(False)
     if grid:
         ax.grid(True, which=grid, linestyle=":", linewidth=0.65, alpha=0.45)
+
+
+def place_top_legend(
+    fig,
+    handles: Optional[Sequence] = None,
+    labels: Optional[Sequence[str]] = None,
+    ncol: Optional[int] = None,
+    y: float = 1.01,
+    fontsize: float = 9.2,
+    frameon: bool = True,
+    edgecolor: str = "#CCCCCC",
+    facecolor: str = "white",
+    top_margin: Optional[float] = None,
+    **kwargs,
+):
+    """Place a single horizontal legend bar OUTSIDE ABOVE all subplot panels.
+
+    Automatically collects deduplicated handles/labels across `fig.axes` when
+    `handles`/`labels` are omitted, and reserves top headroom so subplot titles
+    `(a)/(b)/(c)` never collide with the legend bar.
+    """
+    if handles is None or labels is None:
+        seen: Dict[str, object] = {}
+        for ax in fig.axes:
+            ax_h, ax_l = ax.get_legend_handles_labels()
+            for h, l in zip(ax_h, ax_l):
+                if not l or str(l).startswith("_"):
+                    continue
+                if l not in seen:
+                    seen[l] = h
+        handles = list(seen.values())
+        labels = list(seen.keys())
+    else:
+        handles = list(handles)
+        labels = list(labels)
+
+    if not handles or not labels:
+        return None
+
+    fontsize = max(9.0, float(fontsize))
+    if ncol is None:
+        max_len = max(len(str(lb)) for lb in labels)
+        max_cols = 3 if max_len > 26 else 4
+        ncol = min(len(labels), max_cols)
+    ncol = max(1, int(ncol))
+    nrows = math.ceil(len(labels) / ncol)
+
+    auto_top = max(0.70, 0.90 - 0.065 * nrows) if top_margin is None else float(top_margin)
+    eng = fig.get_layout_engine() if hasattr(fig, "get_layout_engine") else None
+    eng_name = type(eng).__name__ if eng is not None else ""
+    if eng_name == "ConstrainedLayoutEngine" and hasattr(eng, "set"):
+        eng.set(rect=(0.0, 0.0, 1.0, auto_top))
+    elif not (hasattr(fig, "get_constrained_layout") and fig.get_constrained_layout()):
+        fig.subplots_adjust(top=auto_top)
+
+    leg_kwargs = {
+        "loc": "lower center",
+        "bbox_to_anchor": (0.5, float(y)),
+        "ncol": ncol,
+        "frameon": frameon,
+        "fontsize": fontsize,
+        "edgecolor": edgecolor,
+        "facecolor": facecolor,
+        "framealpha": kwargs.pop("framealpha", 0.96),
+        "columnspacing": kwargs.pop("columnspacing", 1.2),
+        "handlelength": kwargs.pop("handlelength", 2.0),
+        "borderpad": kwargs.pop("borderpad", 0.45),
+    }
+    leg_kwargs.update(kwargs)
+    return fig.legend(handles, labels, **leg_kwargs)
+
+
+def add_clean_lateral_callout(
+    ax,
+    xy: Tuple[float, float],
+    xytext: Tuple[float, float],
+    text: str,
+    color: str = OI["blue"],
+    side: str = "left",
+    shrinkB: float = 5.0,
+    fontsize: float = 9.0,
+    **kwargs,
+):
+    """Add a lateral horizontal-first callout from clear left/right whitespace.
+
+    GUARDRAIL: NEVER place vertical arrows aligned with error bars, CI bands, or
+    vertical data stems. Always route laterally from whitespace on the left
+    (`side='left'`, `ha='right'`) or right (`side='right'`, `ha='left'`) with
+    `shrinkB >= 5` so arrowheads stop cleanly clear of markers and error-bar caps.
+    """
+    if side not in ("left", "right"):
+        raise ValueError("side must be 'left' or 'right'")
+
+    fontsize = max(9.0, float(fontsize))
+    ang_a = 0 if side == "left" else 180
+    ha = kwargs.pop("ha", "right" if side == "left" else "left")
+    va = kwargs.pop("va", "center")
+    bold = kwargs.pop("bold", True)
+    shrinkA = kwargs.pop("shrinkA", 2.0)
+    bbox = kwargs.pop(
+        "bbox",
+        dict(boxstyle="round,pad=0.28", facecolor="white", edgecolor=color, lw=0.85),
+    )
+    arrowprops = kwargs.pop(
+        "arrowprops",
+        dict(
+            arrowstyle="-|>",
+            color=color,
+            lw=1.2,
+            shrinkA=shrinkA,
+            shrinkB=float(shrinkB),
+            connectionstyle=f"angle,angleA={ang_a},angleB=90,rad=3",
+        ),
+    )
+
+    return ax.annotate(
+        text,
+        xy=xy,
+        xytext=xytext,
+        fontsize=fontsize,
+        fontweight="bold" if bold else "normal",
+        color=color,
+        ha=ha,
+        va=va,
+        bbox=bbox,
+        arrowprops=arrowprops,
+        zorder=kwargs.pop("zorder", 10),
+        **kwargs,
+    )
 
 
 def ortho_callout(

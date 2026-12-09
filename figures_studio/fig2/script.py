@@ -17,7 +17,7 @@ for cand in (OUT_DIR.parent, STUDIO_DIR):
     if (cand / "q1_figure_kit.py").exists() and str(cand) not in sys.path:
         sys.path.insert(0, str(cand))
 
-from q1_figure_kit import OI, apply_style, export_figure, ortho_callout, style_axes
+from q1_figure_kit import OI, apply_style, export_figure, ortho_callout, place_top_legend, style_axes
 
 DOC_RAW = PAPER_DIR / "experiments" / "results" / "docker_compose_results.csv"
 DYN_RAW = PAPER_DIR / "experiments" / "results" / "dynamic_http_factorial_raw.csv"
@@ -111,7 +111,7 @@ def main() -> None:
 
     _, summary_rows = build_plot_data()
     fig, (ax1, ax2) = plt.subplots(
-        1, 2, figsize=(7.16, 3.70), gridspec_kw={"width_ratios": [1.12, 1.0]}, constrained_layout=True
+        1, 2, figsize=(7.16, 4.20), gridspec_kw={"width_ratios": [1.12, 1.0]}, constrained_layout=True
     )
 
     y_pos = np.arange(len(FAULTS))[::-1]
@@ -148,7 +148,6 @@ def main() -> None:
     ax1.set_xlabel(r"Full-minus-empty contrast (ms, 95% Student CI)")
     ax1.set_title("(a) Paired Contrasts Across Substrates")
     style_axes(ax1, grid="major")
-    ax1.legend(loc="lower left", frameon=True, fontsize=8.8)
 
     # Panel (b): Blockwise dispersion comparing Docker Compose vs Localhost HTTP
     rng = np.random.default_rng(20261208)
@@ -196,7 +195,7 @@ def main() -> None:
     ax2.set_xlabel(r"Blockwise paired difference (ms, $B=30$)")
     ax2.set_title("(b) Replicate-Level Dispersion")
     style_axes(ax2, grid="major")
-    ax2.legend(loc="lower right", frameon=True, fontsize=8.8)
+    place_top_legend(fig, ncol=3, y=1.01, fontsize=8.6)
 
     export_figure(
         fig,

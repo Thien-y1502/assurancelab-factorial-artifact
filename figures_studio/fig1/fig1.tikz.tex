@@ -31,7 +31,7 @@
   oarr/.style={->, line width=1.15pt, rounded corners=3pt},
   lblpill/.style={
     font=\rmfamily\fontsize{8.8}{10.2}\selectfont\bfseries,
-    fill=white, inner sep=2.5pt, rounded corners=1.5pt, align=center
+    inner sep=2.5pt, rounded corners=1.5pt, align=center
   },
   box/.style={
     draw=#1, fill=#1Bg, line width=1.05pt, rounded corners=3.5pt,
@@ -95,7 +95,7 @@
 % All 4 boxes centered on y=-6.20cm with identical minimum height=2.65cm
 % =====================================================================
 \node[box=oiBlue, text width=4.35cm, minimum height=2.90cm] (design)
-  at ($(faults.center) + (0, -6.35cm)$) {
+  at ($(faults.center) + (0, -7.15cm)$) {
   \btitle{Matched Factorial Design}\\[5pt]
   $B = 30$ randomized blocks/fault\\
   $N = 1{,}920$ rows per substrate\\
@@ -137,22 +137,22 @@
 % =====================================================================
 % OBSERVABLE TELEMETRY BOUNDARY & STRICT ORTHOGONAL BUS (L1 -> L2)
 % =====================================================================
-\coordinate (busY) at ($(L1box.south)!0.30!(L2box.north)$);
-\coordinate (bndY) at ($(L1box.south)!0.70!(L2box.north)$);
+\coordinate (busY) at ($(L1box.south)!0.38!(L2box.north)$);
+\coordinate (bndY) at ($(L1box.south)!0.66!(L2box.north)$);
 \coordinate (leftGutter) at ($(L1box.west) + (-0.55cm, 0)$);
 
 % Boundary line cleanly between busY and L2box.north
 \draw[oiOrange, dashed, line width=1.25pt]
   ($(L1box.west |- bndY)$) -- ($(L1box.east |- bndY)$);
-\node[lblpill, text=oiOrange, draw=oiOrange, line width=0.8pt]
-  at ($(L1box.west |- bndY)!0.50!(L1box.east |- bndY)$)
+\node[lblpill, text=oiOrange, anchor=north]
+  at ($(L1box.west |- bndY)!0.50!(L1box.east |- bndY) + (0, -2.5pt)$)
   {Observable Telemetry Boundary (Stage Latencies + HTTP~403 Rate; Zero Circular Sleeps)};
 
 % Strict orthogonal bus: tel.south -> busY -> leftGutter -> design.west
 \draw[oarr, oiSlate, line width=1.25pt]
   (tel.south) -- (tel.south |- busY) -- (leftGutter |- busY) |- (design.west);
-\node[lblpill, text=oiSlate, draw=oiSlate!70, line width=0.7pt]
-  at ($(tel.south |- busY)!0.50!(leftGutter |- busY)$)
+\node[lblpill, text=oiSlate, anchor=south]
+  at ($(tel.south |- busY)!0.50!(leftGutter |- busY) + (0, 2.5pt)$)
   {Block telemetry ($Y_{bf}(a),\, C_{bf}(a),\, U_{\mathrm{block}}$)};
 
 \end{tikzpicture}

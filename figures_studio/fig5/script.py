@@ -14,7 +14,7 @@ for cand in (OUT_DIR.parent, STUDIO_DIR):
     if (cand / "q1_figure_kit.py").exists() and str(cand) not in sys.path:
         sys.path.insert(0, str(cand))
 
-from q1_figure_kit import OI, apply_style, export_figure, style_axes
+from q1_figure_kit import OI, apply_style, export_figure, place_top_legend, style_axes
 
 DOC_MEANS = PAPER_DIR / "experiments" / "results" / "docker_compose_arm_means.csv"
 DOC_IAM = PAPER_DIR / "experiments" / "results" / "docker_compose_iam_boundary.csv"
@@ -90,7 +90,7 @@ def main() -> None:
         w.writerows(plot_rows)
 
     fig, (ax1, ax2) = plt.subplots(
-        1, 2, figsize=(7.16, 3.65), gridspec_kw={"width_ratios": [1.38, 1.0]}, constrained_layout=True
+        1, 2, figsize=(7.16, 4.15), gridspec_kw={"width_ratios": [1.38, 1.0]}, constrained_layout=True
     )
 
     # Panel (a): Stacked Stage Breakdown (Docker Compose + tc netem)
@@ -127,7 +127,6 @@ def main() -> None:
     ax1.set_ylabel(r"Mean stage latency (ms, $B=30$)")
     ax1.set_title("(a) Docker Compose Stage Breakdown")
     style_axes(ax1, grid="major")
-    ax1.legend(loc="upper right", bbox_to_anchor=(1.0, 0.90), fontsize=8.5, frameon=True)
 
     # Panel (b): Dual-Substrate IAM Authorization Boundary vs Gate Overhead
     x2 = np.arange(2)
@@ -159,9 +158,7 @@ def main() -> None:
     ax2_r.spines["top"].set_visible(False)
     ax2.grid(True, axis="y", linestyle=":", alpha=0.45)
 
-    l1, lb1 = ax2.get_legend_handles_labels()
-    l2, lb2 = ax2_r.get_legend_handles_labels()
-    ax2.legend(l1 + l2, lb1 + lb2, loc="upper left", fontsize=8.5, frameon=True)
+    place_top_legend(fig, ncol=4, y=1.01, fontsize=8.5)
 
     export_figure(
         fig,
