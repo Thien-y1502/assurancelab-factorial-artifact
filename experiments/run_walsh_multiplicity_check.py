@@ -201,12 +201,11 @@ def main() -> None:
         encoding="utf-8",
     )
 
-    manifest_path = ROOT / "experiments" / "manifest_sha256.json"
+    manifest_path = RES_DIR / "manifest_sha256.json"
     if manifest_path.exists():
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         for p in (out_csv, out_json):
-            rel = str(p.relative_to(ROOT / "experiments")).replace("\\", "/")
-            manifest[rel] = {"bytes": p.stat().st_size, "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
+            manifest[p.name] = hashlib.sha256(p.read_bytes()).hexdigest()
         manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 
     print("=== HOLM-60 SIGNIFICANT TERMS IN DOCKER COMPOSE ===")
