@@ -1,0 +1,5 @@
+# Lightweight CPU-only scientific Python stack (NumPy / SciPy / scikit-learn / Matplotlib)
+numpy>=1.24
+scipy>=1.10
+scikit-learn>=1.3
+matplotlib>=3.7

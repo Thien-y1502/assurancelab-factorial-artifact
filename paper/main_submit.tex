@@ -1,0 +1,523 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx,booktabs,array,tabularx}
+\usepackage{cite}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\ATE}{\mathrm{ATE}}
+\newcommand{\RTO}{\mathrm{RTO}}
+\newcommand{\bbE}{\mathbb{E}}
+\newcommand{\bbP}{\mathbb{P}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\sA}{\mathcal{A}}
+
+\begin{document}
+
+\title{Non-Circular Matched Factorial Evaluation of Cyber-Resilience Controls: Walsh--Hadamard Attribution Across Containerized and Localhost Microservices}
+
+\author{
+\IEEEauthorblockN{1\textsuperscript{st} Nguyen Minh Tuan}
+\IEEEauthorblockA{
+\textit{Quantum Intelligence Algorithms Laboratory }\\
+\textit{Department of Information Security,}\\
+\textit{ Faculty of Information Technology,}\\
+\textit{Posts and Telecommunications Institute of Technology,}\\
+Ho Chi Minh City, 70000, Viet Nam\\
+minhtuan@ptit.edu.vn
+}
+
+\and
+
+\IEEEauthorblockN{2\textsuperscript{nd} Bui Phi Hung}
+\IEEEauthorblockA{
+\textit{Quantum Intelligence Algorithms Laboratory }\\
+\textit{Department of Information Security,}\\
+\textit{ Faculty of Information Technology,}\\
+\textit{Posts and Telecommunications Institute of Technology,}\\
+Ho Chi Minh City, 70000, Viet Nam\\
+n23dcat028@student.ptithcm.edu.vn
+}}
+
+\maketitle
+
+\begin{abstract}
+Resilience assurance requires causal evidence that deployed safeguards alter recovery outcomes rather than nominal compliance flags or circular timing delays. This study executes a matched $2^4$ factorial evaluation over four cyber-resilience controls: backup snapshot restoration ($B$), least-privilege access gating ($I$), dependency health probing ($H$), and recovery runbook automation ($R$). The design runs across two non-circular microservice substrates and is compared against a reference analytic equivalence benchmark. The primary live five-container Docker Compose deployment spans $B = 30$ matched blocks $\times 4$ fault regimes $\times 16$ arms $= 1{,}920$ observations. Live faults combine container termination (\texttt{SIGKILL}) with SQLite volume corruption, kernel-level \texttt{tc netem} packet delay and jitter ($22 \pm 6$~ms), and a benign negative control. Across all trials, the container suite records $1{,}920/1{,}920$ ($100.0\%$) clean recovery and $1{,}920/1{,}920$ named-volume persistence. Full-versus-empty recovery-time contrasts equal $-158.42$~ms (95\% Student interval $[-176.27, -140.57]$~ms) for payment outage, $-180.87$~ms ($[-201.50, -160.24]$~ms) for inventory outage, and $-185.29$~ms ($[-193.36, -177.22]$~ms) under \texttt{tc netem} latency. Under the benign negative control, the contrast stays near zero at $+0.14$~ms ($[-0.25, +0.53]$~ms, sign-flip $p = 0.4619$). A parallel $1{,}920$-observation localhost multi-process HTTP suite confirms matching directions ($-242.92$, $-213.04$, and $-110.64$~ms; benign $-0.26$~ms, $p = 0.9339$). Orthogonal Walsh--Hadamard decomposition isolates backup savings strictly on storage-corrupting outages ($-20.30$ and $-21.11$~ms in containers; $-31.68$ and $-28.53$~ms on localhost) versus near zero under network delay ($-0.17$~ms). The decomposition also shows the removal of $+41.44$ to $+80.75$~ms Boolean saturation artifacts present in the reference $40/120$~ms rule. Finally, container concurrency overlap ($I \times R = -21.03$~ms) pairs with $30/30$ ($100\%$) HTTP~403 blocking of unauthorized recovery requests.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Causal inference, cyber resilience, Docker Compose, factorial experiment, fault injection, microservices, negative control, \texttt{tc netem}, Walsh--Hadamard decomposition.
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+Operational cyber-resilience assessments often check whether backup policies exist, privileged access is governed, dependency health is monitored, and recovery runbooks are written. Presence on an assurance checklist, however, neither measures recovery time during an outage nor identifies which control drives restoration \cite{woods2024,tuanvan2025,vantu2025}. Across coupled microservice architectures, an outage or latency spike in one downstream service spreads through gateway admission paths. Empirical timing measurements are therefore essential \cite{yu2025,esen2026}. Yet raw timing contrasts remain ambiguous when an evaluation testbed embeds circular actuation rules.
+
+Consider a common simulation pitfall in controlled resilience experiments. Suppose an orchestration routine maps an active safeguard flag to a hardcoded wait of $40$~ms and an inactive flag to $120$~ms. A balanced factorial run then reports an apparent $-80$~ms gain with tight confidence intervals. That precision reflects fixed timer branching rather than real backup restoration, credential verification, health detection, or process recovery. Separating real physical and software recovery mechanisms from programmed proxy waits is required before reading $2^K$ factorial contrasts as causal evidence of control behavior \cite{rubin1974,dasgupta2015,imbens2015,hernan2020}.
+
+To remove this circularity while keeping exact algebraic interpretability, this study addresses one central question. How do recovery-time contrasts, orthogonal Walsh--Hadamard factor attributions, and security-boundary checks behave when a $2^4$ matched factorial design runs on live multi-container Docker Compose fault injection and Linux kernel \texttt{tc netem} delay rather than a fixed wait rule? In the primary containerized setup, five isolated containers (\texttt{auth}, \texttt{payment}, \texttt{inventory}, \texttt{gateway}, and \texttt{causal-runner}) communicate across a private bridge subnet (\texttt{10.235.35.0/24}). Those containers share named persistent storage (\texttt{service\_state:/data}) holding $8{,}000$-row SQLite databases. Crash outages send \texttt{SIGKILL} through the Docker Engine socket and corrupt active database files. Network degradation injects Gaussian packet delay and jitter ($22 \pm 6$~ms) via Linux \texttt{tc netem}. A separate four-process localhost HTTP suite replicates the non-circular mechanism on single-host TCP loopback.
+
+Four main contributions emerge from analyzing the live Docker Compose suite ($N = 1{,}920$ observations across $30$ matched blocks), the localhost multi-process HTTP suite ($N = 1{,}920$), the $1{,}920$-row analytic equivalence benchmark, and a $5$-seed synthetic estimator check. First, Section~\ref{sec:model}, Figure~\ref{fig:architecture}, and Table~\ref{tab:symbols} define a dual-layer causal architecture. This architecture separates multi-container Docker Compose and localhost HTTP telemetry plus an HTTP~403 authorization boundary from finite-block potential-outcome estimation. Second, Section~\ref{sec:causal} develops an exact Walsh--Hadamard orthogonal framework (Propositions~\ref{prop:walsh}--\ref{prop:iam}), proving why extreme-arm contrasts hide second-order interactions and setting exact null-direction checks on the $16$-arm grid. Third, Sections~\ref{sec:design}--\ref{sec:results}, Figures~\ref{fig:forest}--\ref{fig:carryover}, and Tables~\ref{tab:paired}--\ref{tab:walsh} report live non-circular results across both Docker Compose with \texttt{tc netem} and localhost HTTP. Those results establish symmetric backup savings on storage corruption, zero backup effect under \texttt{tc netem} latency, removal of Boolean saturation, container concurrency overlap ($I \times R = -21.03$~ms), $1{,}920/1{,}920$ volume persistence, and $100\%$ unauthorized recovery blocking. Fourth, Section~\ref{sec:boundaries} and Table~\ref{tab:boundaries} separate containerized \texttt{tc netem} telemetry, localhost HTTP telemetry, analytic check data, and enterprise transport boundaries inside one validity contract.
+
+\section{Related Work and Positioning}\label{sec:related}
+\subsection{Security Control Effectiveness and Causal Identification}
+Control inventories record administrative intent, whereas causal evaluations compare observed system states under realized interventions. Woods and Seymour \cite{woods2024} reviewed empirical security policy studies and showed that implementation fidelity explains why nominal control adoption fails to predict incident outcomes. Field experiments on phishing training \cite{gonzalez2025}, compliance incentives \cite{goel2026}, and factorial policy responses \cite{haag2025} link treatments to behavioral outcomes in human groups rather than measuring automated microservice recovery.
+
+Under the potential-outcomes framework \cite{rubin1974,imbens2015,hernan2020}, an estimated contrast inherits meaning strictly from the executed treatment version. Relabeling a programmed sleep branch as an enterprise backup or identity safeguard breaks treatment-version consistency. Separating assignment fidelity (complete, nonduplicated randomized blocks) from actuation fidelity (whether each binary flag triggers a real mechanism) prevents statistical precision from posing as operational validity.
+
+\subsection{Fault Injection, Chaos Engineering, and Microservice Recovery}
+Chaos engineering \cite{basiri2016} and systematic microservice fault-injection surveys \cite{yu2025,esen2026} establish principled methods for controlled failure testing. Those works build on open-source microservice benchmarks \cite{gan2019}, empirical microservice fault studies \cite{zhou2021}, lineage-driven fault injection \cite{alvaro2015}, systematic resilience testing \cite{heorhiadi2016}, and service-level fault injection \cite{meiklejohn2021}. Recent tools also automate network fault search \cite{flipse2026}, replay production-like traffic with outcome oracles \cite{chen2026}, and isolate minimal failing fault combinations \cite{faultweave2026}. Empirical defect analyses \cite{waseem2026,wu2026}, cascading-tolerance models \cite{zheng2026}, and anomaly surveys \cite{barata2026} confirm that microservice outages propagate along distinct storage, network, and application paths.
+
+Disaster-recovery orchestration \cite{meng2026}, configuration root-cause analysis \cite{koushki2025}, and autonomous service recovery \cite{mueggenburg2026} run real operational workflows rather than fixed sleep timers. Complementary studies address automated experiment orchestration \cite{karsten2026}, empirical audit rigor \cite{destefanis2026}, and coupled resilience modeling \cite{simone2026,li2026}. Parallel boundary studies examine algorithmic paging smoothness and constrained detection \cite{tuanvan2025,vantu2025}, smoothing-aware heterogeneous slot-cache admission \cite{tuanhung2026}, support-adaptive perturbed communication \cite{fedpuc26}, and prior-mismatch failure regimes \cite{waveprior26}. Those works show that response times must be read alongside stability, communication cost, and structural validity bounds. As shown in Table~\ref{tab:priorposition}, this study does not propose a new fault-space search heuristic. Instead, the study pairs live multi-container and kernel-emulated recovery mechanics with complete $2^4$ Walsh--Hadamard attribution and direct security-boundary checks.
+
+\begin{table*}[ht!]
+\caption{Closest-work positioning by intervention mechanism, experimental unit, and attribution scope.}
+\label{tab:priorposition}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}@{}}
+\toprule
+Research Stream & Intervention Object & Primary Evidence Target & Distinction from Present Study \\
+\midrule
+Chaos and network fault exploration \cite{basiri2016,flipse2026} & Network disruptions and fault injection in services & Discovered resilience defects and exploration efficiency & Searches failing fault spaces rather than decomposing a complete $2^4$ control grid \\
+Replay and failure diagnosis \cite{chen2026,faultweave2026} & Traffic replay and bounded fault-set diagnosis & Service correctness oracle and minimal failure configurations & Diagnoses fault combinations without estimating orthogonal control-bundle interactions \\
+Organizational field studies \cite{gonzalez2025,goel2026,haag2025} & Human training, incentives, and factorial surveys & Behavioral compliance and phishing click outcomes & Operates on human actors rather than container and OS microservice recovery paths \\
+Cloud orchestration and smoothness \cite{tuanvan2025,meng2026,mueggenburg2026} & Disaster-recovery orchestration and paging policies & Workload continuity, smoothness, and resource cost & Does not isolate individual safeguard margins via matched Walsh--Hadamard contrast \\
+Analytic $40/120$~ms benchmark (baseline) & Boolean delay branch $W_f(a)$ over $16$ flags & Exact estimator verification on $40/120$~ms plateaus & Circular waiting rule; $I$ absent and $B$ asymmetric by programmed rule \\
+Non-circular Docker + HTTP suites (present) & \texttt{SIGKILL}, volume corrupt, \texttt{tc netem}, HMAC gate, polling & Stage-wise RTO contrasts plus HTTP~403 boundary ($N=1{,}920$ each) & Eliminates circular delays; separates storage, network, and security mechanisms \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Dual-Layer System Model and Observation Boundary}\label{sec:model}
+\subsection{Two-Layer Architecture and Containerized Microservice Topology}
+To avoid mixing software actuation with statistical inference, the evaluation design separates an upper engineering layer from a lower scientific attribution layer across an explicit observable telemetry boundary, as shown in Figure~\ref{fig:architecture}.
+
+\begin{figure*}[ht!]
+\centering
+\includegraphics[width=0.98\textwidth]{fig1.pdf}
+\caption{Three-stage non-circular microservice fault-injection, Walsh--Hadamard attribution, and measured contrast pipeline. Panel~(a) depicts the live five-container Docker Compose bridge (\texttt{10.235.35.0/24}) with $8{,}000$-row SQLite databases on persistent volume \texttt{service\_state:/data}, injecting \texttt{SIGKILL} crashes with storage corruption, Linux kernel \texttt{tc netem} delay ($22 \pm 6$~ms), and benign negative-control probes across shuffled arm slots under actuators $(B, I, H, R)$. Panel~(b) summarizes the $2^4$ matched factorial grid ($B = 30$ blocks, $N = 1{,}920$ rows per substrate), orthonormal Walsh--Hadamard decomposition (Propositions~\ref{prop:walsh}--\ref{prop:iam}), and benign-control and HTTP~403 falsification gates. Panel~(c) compares measured full-versus-empty paired contrasts ($95\%$ Student intervals) between Docker Compose + \texttt{tc netem} ($1{,}920/1{,}920$ clean recovery and volume persistence) and the companion localhost HTTP suite (block-0 outlier $+759.1$~ms).}
+\label{fig:architecture}
+\end{figure*}
+
+In the primary upper engineering setup, five isolated Python Linux containers with kernel traffic-control networking run on a private Docker bridge network (\texttt{10.235.35.0/24}) sharing named volume \texttt{service\_state:/data}. The Payment (\texttt{10.235.35.11}) and Inventory (\texttt{10.235.35.12}) services each maintain an active $8{,}000$-row SQLite database indexed by account key on \texttt{service\_state:/data}. On healthy \texttt{/check} probes, each service runs an indexed aggregation query and returns HTTP~200. The Authentication service (\texttt{10.235.35.10}) issues and checks HMAC-SHA256 signed capability tokens binding caller identity to scope (privileged \texttt{recovery\_admin} scope versus \texttt{read\_only} scope for unprivileged callers). The Gateway service (\texttt{10.235.35.13}) exposes \texttt{/order}, querying both Payment and Inventory \texttt{/check} endpoints under a strict $18$~ms per-dependency service-level objective (SLO) and returning HTTP~503 if availability fails or latency crosses $18$~ms. The Causal Runner (\texttt{10.235.35.14}) drives randomized blocks, calls the Docker Engine UNIX socket for container lifecycle faults, runs \texttt{tc qdisc} commands, and logs monotonic nanosecond telemetry. The companion localhost multi-process HTTP substrate runs those same Python HTTP handlers as four independent Windows~11 OS processes over loopback TCP sockets (\texttt{127.0.0.1}).
+
+Four fault regimes $f \in \{f_P, f_I, f_L, f_0\}$ test distinct failure pathways. Payment Outage ($f_P$) and Inventory Outage ($f_I$) send \texttt{SIGKILL} to the target container (or OS worker process on localhost) and overwrite the active SQLite file on \texttt{service\_state:/data} with invalid bytes, creating abrupt termination plus storage corruption. Dependency Latency ($f_L$) injects Linux kernel packet delay and jitter directly on the payment interface in Docker Compose via \texttt{tc qdisc replace dev eth0 root netem delay 22ms 6ms distribution normal}. That delay pushes \texttt{/order} round-trips past the $18$~ms SLO without stopping the container. On localhost Windows (where \texttt{tc netem} is unavailable), \texttt{/check} runs an unindexed SQLite cross-join with iterative cryptographic hashing over $1{,}200$ rows. Finally, Benign Probe ($f_0$) injects zero crashes, zero network delay, and zero database contention, supplying a negative-control baseline across all $16$ arms.
+
+\subsection{Non-Circular Control Actuators and Telemetry Boundary}
+Let the binary treatment grid consist of four resilience controls:
+\begin{equation}\label{eq:arms}
+\sA = \bigl\{a = (a_B, a_I, a_H, a_R) : a_j \in \{0,1\}\bigr\}, \quad |\sA| = 16,
+\end{equation}
+with empty baseline $a^0 = (0,0,0,0)$ and full bundle $a^1 = (1,1,1,1)$. Unlike the prior circular testbed, each bit in Equation~\eqref{eq:arms} runs a real software action. Under Backup Restoration ($a_B$) during storage-corrupting outages ($f_P, f_I$), $a_B=1$ checks the integrity of a pre-built SQLite snapshot and copies the file to active volume storage. Conversely, $a_B=0$ rebuilds all $8{,}000$ database rows and recreates the SQLite index from a raw event journal. Under $f_L$, storage stays intact, so neither branch rebuilds the database. Under Least-Privilege IAM Gate ($a_I$), $a_I=1$ requires the orchestrator to fetch a signed privileged recovery token from the authentication service and verify that token before remediation. In contrast, $a_I=0$ runs remediation without authentication. A separate $30$-probe boundary audit measures the unauthorized block rate $U_{\mathrm{block}}(a_I)$ when an unprivileged caller asks for privileged recovery scope. Under Health Probe Monitoring ($a_H$), active monitoring ($a_H=1$) polls \texttt{/health} every $4$~ms with a $1$-strike anomaly rule. Passive monitoring ($a_H=0$) polls every $25$~ms and requires $2$ consecutive unhealthy checks before declaring an incident. Under Automated Runbook ($a_R$), automated remediation ($a_R=1$) dispatches capability verification and storage restoration concurrently in a two-worker thread pool right after detection and restarts the crashed container or worker process. Manual escalation ($a_R=0$) runs two sequential client \texttt{/order} retries with bounded backoff ($10$ and $16$~ms) before serial restoration and restart, clearing the active \texttt{tc netem} qdisc or SQLite contention flag under $f_L$.
+
+For each trial, monotonic nanosecond timers split total elapsed recovery time $Y_{bf}(a)$ (from initial degraded \texttt{/order} probe to first healthy HTTP~200 \texttt{/order} acceptance) into the additive stages in Equation~\eqref{eq:stages}:
+\begin{equation}\label{eq:stages}
+Y_{bf}(a) = Y^{\mathrm{init}}_{bf}(a) + Y^{\mathrm{det}}_{bf}(a) + Y^{\mathrm{rest}}_{bf}(a) + Y^{\mathrm{act}}_{bf}(a),
+\end{equation}
+where \(Y^{\mathrm{init}}_{bf}(a)\) captures initial degraded probe and container/request setup overhead, \(Y^{\mathrm{det}}_{bf}(a)\) measures health-detection delay, and \(Y^{\mathrm{rest}}_{bf}(a)\) measures SQLite restore/rebuild delay. The final term \(Y^{\mathrm{act}}_{bf}(a)\) captures the remaining post-restore actuation time until healthy service returns, overlapping any concurrent thread authorization check \(Y^{\mathrm{auth}}_{bf}(a)\). Clean recovery $C_{bf}(a) \in \{0,1\}$ records whether the final probe passes HTTP~200 within the $18$~ms Gateway SLO, while volume persistence verifies $8{,}000$ intact rows on both dependencies. A full symbol-to-system map appears in Table~\ref{tab:symbols}.
+
+\begin{table*}[ht!]
+\caption{Symbol-to-system mapping across scientific causal objects and microservice engineering realizations.}
+\label{tab:symbols}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}@{}}
+\toprule
+Symbol & Mathematical Role & Container \& Localhost Realization & Observation Boundary \\
+\midrule
+$b \in \{1,\dots,30\}$ & Matched block index ($B=30$) & Replicate index per fault family & Independent statistical unit \\
+$f \in \{f_P,f_I,f_L,f_0\}$ & Fault regime & \texttt{SIGKILL}+corrupt ($f_P,f_I$), \texttt{tc netem}/join ($f_L$), none ($f_0$) & Stratified; never pooled \\
+$a = (a_B,a_I,a_H,a_R)$ & $2^4$ binary control arm & Snapshot, HMAC gate, health polling, runbook threads & Shuffled by $\pi_{bf}$ per block \\
+$Y_{bf}(a)$ & Total elapsed RTO (s or ms) & Degraded \texttt{/order} to first healthy HTTP~200 \texttt{/order} & Excludes unmeasured RPO loss \\
+$Y^{\mathrm{det}}, Y^{\mathrm{rest}}, Y^{\mathrm{act}}$ & Additive stage latencies & Probe loop, snapshot copy vs. rebuild, start/retries & Monotonic timer instrumentation \\
+$U_{\mathrm{block}}(a_I)$ & Authorization block rate & HTTP~403 rate on unprivileged recovery probes & Measured separately from RTO \\
+$\beta_{S,f}, \theta_{j,f}$ & Walsh--Hadamard coefficients & Orthonormal grid expansion on block-mean RTO & Uniform design weighting only \\
+$W_f(a), D_b(a)$ & Analytic and synthetic refs. & Fixed $40/120$~ms rule ($N=1{,}920$) and $5$-seed generator & Verification benchmarks only \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Causal Estimands and Walsh--Hadamard Decomposition}\label{sec:causal}
+\subsection{Finite-Block Potential Outcomes and Transport Boundary}
+For fault $f$ and replicate block $b$, let $Y_{bf}(a)$ denote the elapsed recovery time realized when the testbed executes arm $a$ after resetting all containers or processes to healthy baseline state. Under consistency, the recorded measurement equals the potential outcome for the assigned arm. Because all $16$ arms are observed within each block $(b, f)$, the finite-block contrast between two configurations $a$ and $a'$ is
+\begin{equation}\label{eq:paired_estimand}
+\tau_f(a,a') = \frac{1}{B}\sum_{b=1}^{B}\bigl\{Y_{bf}(a) - Y_{bf}(a')\bigr\}, \quad B = 30,
+\end{equation}
+with primary full-versus-empty target contrast $\tau_f = \tau_f(a^1, a^0)$. The contrast $\tau_f$ in Equation~\eqref{eq:paired_estimand} defines a finite-testbed target quantity over the evaluated multi-container or localhost testbed, distinct from any enterprise population average treatment effect across heterogeneous organizations $E \sim P_E$:
+\begin{equation}\label{eq:transport}
+\tau_f^{\mathrm{enterprise}} = \bbE_{E\sim P_E}\!\left[Y_f^{E}(a^1) - Y_f^{E}(a^0)\right].
+\end{equation}
+Establishing equality between Equations~\eqref{eq:paired_estimand} and \eqref{eq:transport} would require an external invariance model linking single-host bridge containers or loopback TCP recovery to production multi-region systems. Accordingly, $\tau_f^{\mathrm{enterprise}}$ remains unestimated, and empirical inference targets the executed microservice mechanisms.
+
+\subsection{Orthogonal Walsh--Hadamard Basis and Propositions}
+Evaluating only extreme arms ($a^1$ versus $a^0$) hides which individual safeguards drive recovery. Define symmetric sign coordinates $x_j = 2a_j - 1 \in \{-1, +1\}$ for $j \in \{B, I, H, R\}$, and let $\bar{Y}_f(a) = B^{-1}\sum_{b=1}^B Y_{bf}(a)$ denote the $30$-block mean surface. Every response surface on $\sA$ then admits the unique Walsh--Hadamard expansion
+\begin{equation}\label{eq:walsh}
+\begin{aligned}
+\bar{Y}_f(a) &= \sum_{S\subseteq\{B,I,H,R\}}\beta_{S,f}\prod_{j\in S}x_j,\\
+\beta_{S,f} &= 2^{-4}\sum_{a\in\sA}\bar{Y}_f(a)\prod_{j\in S}x_j.
+\end{aligned}
+\end{equation}
+Under uniform grid averaging, the marginal main effect of factor $j$ equals $\theta_{j,f} = 2\beta_{\{j\},f}$, while the uniform second-order interaction between distinct factors $j$ and $k$ equals $4\beta_{\{j,k\},f}$. Equivalently, zero--one Möbius inversion expresses the surface over indicator subsets $T \subseteq S$ as
+\begin{equation}\label{eq:mobius}
+\begin{aligned}
+m(a) &= \sum_{S\subseteq\{B,I,H,R\}}\gamma_S\prod_{j\in S}a_j,\\
+\gamma_S &= \sum_{T\subseteq S}(-1)^{|S|-|T|}m(\one_T).
+\end{aligned}
+\end{equation}
+Combining Equations~\eqref{eq:walsh} and \eqref{eq:mobius} yields three exact algebraic properties governing mechanism attribution.
+
+\begin{proposition}[Complete-grid reconstruction and null-coordinate criterion]\label{prop:walsh}
+For any finite-valued surface $m:\{0,1\}^4\rightarrow\mathbb{R}$, the $16$ coefficients defined by Equation~\eqref{eq:walsh} reproduce $m(a)$ identically at every arm $a \in \sA$. Furthermore, if $m(a_I=0, a_{-I}) = m(a_I=1, a_{-I})$ for all $a_{-I} \in \{0,1\}^3$, every Walsh--Hadamard coefficient $\beta_S$ with $I \in S$ equals zero.
+\end{proposition}
+\begin{proof}
+For any two subsets $S, T \subseteq \{B,I,H,R\}$, the discrete inner product satisfies $2^{-4}\sum_{a\in\sA}\prod_{j\in S\triangle T}x_j = \one\{S=T\}$, because every coordinate in the symmetric difference $S \triangle T$ takes $+1$ and $-1$ equally often across the $16$ arms. Orthonormality yields exact reconstruction. Whenever $m$ is invariant to coordinate $a_I$, paired terms with $x_I = +1$ and $x_I = -1$ cancel identically in every $\beta_S$ containing $I$.
+\end{proof}
+
+\begin{proposition}[Extreme-arm contrast and interaction parity]\label{prop:extreme}
+For any response surface $m:\{0,1\}^4\rightarrow\mathbb{R}$ with Walsh--Hadamard coefficients from Equation~\eqref{eq:walsh},
+\begin{equation}\label{eq:oddparity}
+m(a^1) - m(a^0) = 2\sum_{\substack{S\subseteq\{B,I,H,R\}\\|S|\ \mathrm{odd}}}\beta_S.
+\end{equation}
+Consequently, all even-order terms cancel from the extreme-arm contrast, and a headline full-versus-empty difference cannot separate individual first-order effects from three-factor interactions or identify inactive factors.
+\end{proposition}
+\begin{proof}
+At $a^1$, every sign satisfies $x_j = +1$, giving $m(a^1) = \sum_S \beta_S$. At $a^0$, every sign satisfies $x_j = -1$, giving $m(a^0) = \sum_S (-1)^{|S|}\beta_S$. Subtracting yields $\sum_S [1 - (-1)^{|S|}]\beta_S$, which vanishes for even $|S|$ and equals $2\beta_S$ for odd $|S|$, establishing Equation~\eqref{eq:oddparity}.
+\end{proof}
+
+In the analytic equivalence benchmark, the programmed waiting rule $W_f(a)$ maps each arm to a fixed delay:
+\begin{equation}\label{eq:docker_delay}
+W_f(a) = \begin{cases}
+0, & f = f_0,\\
+0.04, & f \neq f_0,\ a_R \lor a_H \lor (a_B \land \one\{f = f_P\}),\\
+0.12, & \text{otherwise}.
+\end{cases}
+\end{equation}
+For $W_f(a)$ in Equation~\eqref{eq:docker_delay}, Proposition~\ref{prop:iam} formalizes why the baseline IAM coordinate exhibited a null waiting direction.
+
+\begin{proposition}[Null IAM direction under the analytic waiting rule]\label{prop:iam}
+Under Equation~\eqref{eq:docker_delay}, $W_f(a_I=1, a_{-I}) - W_f(a_I=0, a_{-I}) = 0$ for every fault $f$ and every $a_{-I} \in \{0,1\}^3$. By Proposition~\ref{prop:walsh}, every Walsh--Hadamard coefficient of $W_f$ involving $I$ vanishes, and the $16$ arms collapse into at most two timing equivalence classes ($2$ slow / $14$ fast for $f_P$; $4$ slow / $12$ fast for $f_I$ and $f_L$; $16$ zero-delay for $f_0$).
+\end{proposition}
+\begin{proof}
+Because $a_I$ does not appear in the Boolean predicates of Equation~\eqref{eq:docker_delay}, pointwise invariance holds identically across all $a_{-I}$. Applying Proposition~\ref{prop:walsh} forces $\beta_S(W_f) = 0$ whenever $I \in S$, while counting truth assignments of $a_B \lor a_H \lor a_R$ and $a_H \lor a_R$ yields the stated equivalence-class cardinalities.
+\end{proof}
+
+Proposition~\ref{prop:iam} sharpens the motivation for non-circular execution. Under Equation~\eqref{eq:docker_delay}, $a_I$ was absent by construction; in both live substrates, $a_I$ executes genuine HMAC capability verification, allowing empirical measurement of both timing overhead and concrete HTTP~403 boundary enforcement on $U_{\mathrm{block}}(a_I)$.
+
+\subsection{Sequential Ordering and Negative-Control Calibration}
+Inside every block $(b, f)$, arms execute in a uniformly shuffled permutation $\pi_{bf}$. Letting $H_{bf,o}$ denote the system history preceding sequence position $o \in \{0,\dots,15\}$, the realized response is modeled by Equation~\eqref{eq:history}:
+\begin{equation}\label{eq:history}
+Y^{\mathrm{obs}}_{bf,o} = Y_{bf}\bigl(\pi_{bf}(o), H_{bf,o}\bigr).
+\end{equation}
+Randomizing $\pi_{bf}$ balances position effects in expectation. Explicit residual plots across $o$ check whether container restarts or SQLite operations create sequential carryover in Equation~\eqref{eq:history}. Following established negative-control design rules for spotting unmeasured confounding or instrumentation bias \cite{lipsitch2010,shi2020}, the benign negative control $f_0$ evaluates Equation~\eqref{eq:negative}:
+\begin{equation}\label{eq:negative}
+\tau_{f_0} = \frac{1}{B}\sum_{b=1}^{B}\bigl[Y_{b,f_0}(a^1) - Y_{b,f_0}(a^0)\bigr],
+\end{equation}
+testing whether treatment labels alone alter timing when no fault is injected.
+
+\section{Experimental Design: Docker Compose, Localhost HTTP, and Benchmarks}\label{sec:design}
+Four distinct, nonpooled datasets separate live containerized and localhost mechanism tests from algebraic and estimator checks, as summarized in Table~\ref{tab:design}. First, the live multi-container Docker Compose + \texttt{tc netem} suite ($N = 1{,}920$ observations) runs on a containerized Linux host (seed $20261208$, elapsed wall-clock $992.95$~s) over the five-container bridge topology with persistent volume \texttt{service\_state:/data}. Pre-run checks verified kernel \texttt{tc netem} activity (\texttt{delay 22ms 6ms distribution normal}), \texttt{inventory} restart readiness in $1.70$~s with all $8{,}000$ rows intact, and a $30$-probe bridge IAM audit. Second, the localhost multi-process HTTP suite ($N = 1{,}920$ observations) runs on Windows~11 in Python (seed $20261208$, elapsed $811.9$~s) using four independent OS HTTP processes over loopback TCP sockets. That suite pairs \texttt{SIGKILL}-style worker termination with unindexed SQLite join contention under $f_L$ and a $30$-probe localhost IAM audit. Third, the analytic Walsh--Hadamard benchmark ($N = 1{,}920$ observations) reproduces the reference dataset governed by Equation~\eqref{eq:docker_delay}, showing Boolean saturation ($+40$ and $+80$~ms $H \times R$ interactions) and the circular $-80$~ms delay contrast. Fourth, a synthetic structural estimator check ($N = 480$ observations per seed; $5$-seed summary) tests an independent severity-response generator $D_b(a) = \max\{0, \max[0, S_b - G(a)] + \epsilon_b(a)\}$. Parameters use $S_b \sim \mathcal{U}(80,100)$~min, $G(a) = 15a_B + 4a_I + 8a_H + 18a_R + 6a_Ba_R + 2a_Ha_R$, and $\epsilon_b(a) \sim \mathcal{N}(0, 2^2)$~min across seeds $20261029$--$20261033$, confirming estimator recovery ($-53$~min structural contrast) without pooling against microservice seconds.
+
+The independent statistical unit for all confidence intervals, bootstrap resamples, and sign-flip tests is the matched block $(b,f)$ ($n = 30$ pairs per fault), never the $1{,}920$ correlated arm rows. Paired uncertainty uses two-sided $95\%$ Student intervals ($t_{29,0.975} = 2.04523$), $2{,}000$-draw block bootstrap intervals, and $20{,}000$-draw Monte Carlo sign-flip $p$-values defined in Equation~\eqref{eq:signflip}:
+\begin{equation}\label{eq:signflip}
+\widehat{p}_{\mathrm{sf}} = \frac{1 + \sum_{r=1}^{R}\one\bigl\{\bigl|B^{-1}\sum_{b=1}^{B}\xi_{br}D_{bf}\bigr| \ge |\widehat{\tau}_f|\bigr\}}{R + 1},
+\end{equation}
+where $D_{bf} = Y_{bf}(a^1) - Y_{bf}(a^0)$ and $\xi_{br} \in \{-1,+1\}$ are independent Rademacher signs.
+
+\begin{table*}[ht!]
+\caption{Comparison of the four nonpooled experimental evaluations.}
+\label{tab:design}
+\centering\footnotesize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.16\textwidth}@{}}
+\toprule
+Property & Docker Compose + \texttt{tc netem} & Localhost HTTP Suite & Analytic Benchmark & Synthetic Check \\
+\midrule
+Substrate & 5 containers on \texttt{10.235.35.0/24} & 4 Python processes (loopback) & Reference $40/120$~ms branch & Python seeded model \\
+Scale and unit & $B=30 \times 4 \times 16$ ($N=1{,}920$) & $B=30 \times 4 \times 16$ ($N=1{,}920$) & $B=30 \times 4 \times 16$ ($N=1{,}920$) & $B=30 \times 16$ ($5$ seeds) \\
+Fault physics & \texttt{SIGKILL}+corrupt, \texttt{tc netem} ($22 \pm 6$~ms) & Process kill+corrupt, SQLite join & State flags + $1{,}200$~ms sleep & $S_b \in [80,100]$~min \\
+Security audit & 30-probe bridge HTTP~403 ($2.28$~ms) & 30-probe TCP HTTP~403 ($27.03$~ms) & Absent ($a_I$ unused) & Gaussian draw ($0$~min) \\
+Clean recovery & $1{,}920/1{,}920$ ($100.0\%$) + volume & $1{,}440/1{,}440$ faults; $448/480$ benign & $1{,}920/1{,}920$ constant flag & $\one\{D_b(a) \le 60\}$ \\
+Analytical role & Primary containerized testbed & Single-host non-circular check & Equivalence-class ref. & Estimator sanity check \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Empirical Results and Mechanism Attribution}\label{sec:results}
+\subsection{Full-Versus-Empty Recovery Contrasts and Negative Control}
+Primary paired contrasts for the live Docker Compose suite, the localhost HTTP suite, and the analytic equivalence benchmark are compared in Figure~\ref{fig:forest}, with complete numerical intervals reported in Table~\ref{tab:paired}.
+
+\begin{figure*}[ht!]
+\centering
+\includegraphics[width=0.88\textwidth]{fig2.pdf}
+\caption{Paired full-versus-empty (\texttt{1111} minus \texttt{0000}) recovery-time contrasts across all four fault conditions ($B = 30$ matched randomized blocks per condition). (a) Mean paired contrasts in milliseconds with two-sided $95\%$ Student intervals comparing the live multi-container Docker Compose + \texttt{tc netem} deployment, the localhost multi-process HTTP testbed, and the analytic $40/120$~ms benchmark. (b) Replicate-level blockwise paired differences comparing Docker Compose and localhost HTTP, showing tight dispersion under kernel \texttt{tc netem} versus the single block-0 OS scheduling outlier ($+759.1$~ms) on localhost.}
+\label{fig:forest}
+\end{figure*}
+
+In the live Docker Compose setup, activating the full bundle ($a^1$) cuts mean recovery time from $751.47$ to $593.05$~ms under payment \texttt{SIGKILL} plus volume corruption. That yields $\widehat{\tau}_{f_P} = -158.42$~ms ($95\%$ Student CI $[-176.27, -140.57]$~ms, bootstrap $[-176.13, -141.74]$~ms, sign-flip $\widehat{p}_{\mathrm{sf}} = 5.0 \times 10^{-5}$). Under inventory outage, mean recovery drops from $772.51$ to $591.64$~ms ($\widehat{\tau}_{f_I} = -180.87$~ms, Student CI $[-201.50, -160.24]$~ms, bootstrap $[-200.33, -161.28]$~ms, $\widehat{p}_{\mathrm{sf}} = 5.0 \times 10^{-5}$). Under Linux kernel \texttt{tc netem} packet delay ($22 \pm 6$~ms), mean recovery drops from $313.74$ to $128.46$~ms ($\widehat{\tau}_{f_L} = -185.29$~ms, Student CI $[-193.36, -177.22]$~ms, bootstrap $[-192.65, -177.76]$~ms, $\widehat{p}_{\mathrm{sf}} = 5.0 \times 10^{-5}$). Relative to localhost HTTP latency contention ($\widehat{\tau}_{f_L} = -110.64$~ms, Student CI $[-173.15, -48.13]$~ms), kernel network emulation removes host CPU scheduling spikes and yields a $7.8\times$ narrower confidence interval ($16.14$ versus $125.02$~ms width). Across all $1{,}920$ Docker Compose observations, both clean recovery ($1{,}920/1{,}920$) and named-volume persistence ($1{,}920/1{,}920$) reach $100.0\%$.
+
+Under the benign negative control ($f_0$), Docker Compose baseline and full-bundle recovery times stay nearly identical ($8.21$ versus $8.35$~ms), giving $\widehat{\tau}_{f_0} = +0.14$~ms (Student CI $[-0.25, +0.53]$~ms, bootstrap $[-0.21, +0.52]$~ms, $\widehat{p}_{\mathrm{sf}} = 0.4619$). The localhost HTTP suite likewise yields a zero-compatible benign contrast ($99.31$ versus $99.06$~ms, $\widehat{\tau}_{f_0} = -0.26$~ms, $\widehat{p}_{\mathrm{sf}} = 0.9339$). However, $32/480$ benign Windows trials exceeded the $18$~ms Gateway SLO due to host scheduling jitter, compared with $0/480$ SLO breaches inside the Linux container bridge.
+
+\begin{table*}[ht!]
+\caption{Paired full-versus-empty (\texttt{1111} minus \texttt{0000}) contrasts ($B=30$ blocks per fault, milliseconds).}
+\label{tab:paired}
+\centering\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Dataset & Fault Condition & $a^0$ Mean & $a^1$ Mean & Paired Diff & 95\% Student CI & 95\% Boot CI & Sign-Flip $p$ \\
+\midrule
+Docker + \texttt{tc netem} & Payment outage & $751.47$ & $593.05$ & $-158.42$ & $[-176.27, -140.57]$ & $[-176.13, -141.74]$ & $5.0\times 10^{-5}$ \\
+Docker + \texttt{tc netem} & Inventory outage & $772.51$ & $591.64$ & $-180.87$ & $[-201.50, -160.24]$ & $[-200.33, -161.28]$ & $5.0\times 10^{-5}$ \\
+Docker + \texttt{tc netem} & Latency (\texttt{tc netem}) & $313.74$ & $128.46$ & $-185.29$ & $[-193.36, -177.22]$ & $[-192.65, -177.76]$ & $5.0\times 10^{-5}$ \\
+Docker + \texttt{tc netem} & Benign probe & $8.21$ & $8.35$ & $+0.14$ & $[-0.25, +0.53]$ & $[-0.21, +0.52]$ & $0.4619$ \\
+\midrule
+Localhost HTTP & Payment outage & $736.72$ & $493.80$ & $-242.92$ & $[-271.47, -214.37]$ & $[-271.20, -216.41]$ & $5.0\times 10^{-5}$ \\
+Localhost HTTP & Inventory outage & $741.87$ & $528.84$ & $-213.04$ & $[-245.39, -180.68]$ & $[-243.07, -181.72]$ & $5.0\times 10^{-5}$ \\
+Localhost HTTP & Dependency latency & $285.25$ & $174.61$ & $-110.64$ & $[-173.15, -48.13]$ & $[-149.27, -43.31]$ & $3.5\times 10^{-4}$ \\
+Localhost HTTP & Benign probe & $99.31$ & $99.06$ & $-0.26$ & $[-6.64, +6.13]$ & $[-6.28, +5.85]$ & $0.9339$ \\
+\midrule
+Analytic Bench & Payment outage & $156.14$ & $76.11$ & $-80.03$ & $[-83.04, -77.02]$ & $[-82.87, -77.19]$ & $1.0\times 10^{-5}$ \\
+Analytic Bench & Inventory outage & $157.86$ & $77.66$ & $-80.20$ & $[-83.22, -77.18]$ & $[-83.11, -77.42]$ & $1.0\times 10^{-5}$ \\
+Analytic Bench & Dependency latency & $1354.73$ & $1273.26$ & $-81.47$ & $[-83.58, -79.36]$ & $[-83.41, -79.46]$ & $1.0\times 10^{-5}$ \\
+Analytic Bench & Benign probe & $35.22$ & $34.42$ & $-0.80$ & $[-3.57, +1.98]$ & $[-3.45, +1.77]$ & $0.5645$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Complete 16-Arm Surface and Equivalence Plateaus}
+Inspecting only \texttt{1111} versus \texttt{0000} conceals how individual safeguards behave across intermediate configurations (Proposition~\ref{prop:extreme}). As shown in Figure~\ref{fig:heatmap}, the full $16 \times 4$ response surfaces expose clear stratification across both live testbeds in sharp contrast to the binary plateaus of the analytic benchmark.
+
+\begin{figure*}[ht!]
+\centering
+\includegraphics[width=0.96\textwidth]{fig3.pdf}
+\caption{Complete $16$-arm mean recovery-time difference surface (arm $(a_B,a_I,a_H,a_R)$ minus empty baseline \texttt{0000}, in milliseconds, $B = 30$ matched blocks per fault family). (a) Live Docker Compose + \texttt{tc netem} deployment showing symmetric backup restoration gradients on crash outages and zero backup gradient under network delay. (b) Localhost multi-process HTTP testbed displaying amplified HMAC verification latency ($I$) on single-host TCP connections. (c) Analytic equivalence benchmark exposing the rigid two-level equivalence plateaus produced by the $40/120$~ms waiting rule.}
+\label{fig:heatmap}
+\end{figure*}
+
+In Figure~\ref{fig:heatmap}(c), the analytic benchmark splits all $16$ arms into rigid plateaus around $0$~ms and $-80$~ms. Changing $B$ under inventory outage (\texttt{1000} vs. \texttt{0000}) gives $-0.1$~ms, and flipping $I$ leaves every row unchanged within $\pm 2.4$~ms noise (Proposition~\ref{prop:iam}). In Figure~\ref{fig:heatmap}(a), Docker Compose produces physically faithful gradients. Turning on $B$ alone (\texttt{1000}) saves $-18.2$~ms on payment outage and $-34.1$~ms on inventory outage, while staying at $-1.0$~ms under uncorrupted \texttt{tc netem} delay. Turning on $H$ alone (\texttt{0010}) saves $-39.1$, $-52.9$, and $-54.5$~ms across the three faults, while $R$ alone (\texttt{0001}) saves $-82.0$, $-112.3$, and $-131.3$~ms. In Figure~\ref{fig:heatmap}(b), localhost HTTP amplifies single-host HMAC overhead: \texttt{0100} adds $+20.2$ to $+28.6$~ms, versus $+16.6$~ms on Docker payment and $-10.6$ to $-3.4$~ms within noise on Docker inventory and \texttt{tc netem}. Consequently, \texttt{1011} is fastest on localhost ($-257.1$ and $-256.9$~ms), whereas \texttt{1111} gives the lowest mean recovery on Docker crash outages ($-158.4$ and $-180.9$~ms) because of concurrent bridge execution.
+
+\subsection{Walsh--Hadamard Main Effects, Interactions, and Multiplicity Checks}
+Applying Equation~\eqref{eq:walsh} across all $30$ blocks yields the orthogonal main effects and second-order interactions plotted in Figure~\ref{fig:walsh} and listed in Table~\ref{tab:walsh}. Across all $60$ non-intercept contrasts ($4$ faults $\times 15$ Walsh terms in Docker Compose), Holm--Bonferroni multiplicity adjustment and nonparametric blockwise Wilcoxon signed-rank tests \cite{wilcoxon1945} test global significance. Runbook actuation ($p_{\mathrm{Holm},60} \le 1.55 \times 10^{-19}$), Health probing ($p_{\mathrm{Holm},60} \le 1.34 \times 10^{-9}$), and Backup restoration on payment and inventory outages ($p_{\mathrm{Holm},60} \le 3.37 \times 10^{-4}$; all Wilcoxon $p \le 1.82 \times 10^{-5}$) all survive global $60$-test familywise control. Conversely, the Docker payment concurrency overlap $I \times R = -21.03$~ms (raw $p = 3.87 \times 10^{-3}$, Wilcoxon $p = 8.14 \times 10^{-3}$) passes per-fault $15$-term Holm correction ($p_{\mathrm{Holm},15} = 0.0465$) yet exceeds the global $60$-term bar ($p_{\mathrm{Holm},60} = 0.201$). That term is therefore treated as an exploratory secondary overlap rather than a globally familywise-confirmed interaction. Similarly, on localhost dependency latency where host jitter produced the block-0 outlier in Figure~\ref{fig:forest}(b), $B \times I$ ($+118.43$~ms in block 0) stays consistent with zero across the full $30$-block mean ($+0.39$~ms, $p = 0.935$), $10\%$ trimmed mean ($-2.11$~ms), median ($-3.65$~ms), and leave-block-0-out mean ($-3.68$~ms, $p = 0.162$).
+
+\begin{figure*}[ht!]
+\centering
+\includegraphics[width=0.96\textwidth]{fig4.pdf}
+\caption{Walsh--Hadamard orthogonal decomposition across the $16$-arm factorial grid ($B = 30$ blocks per fault family, $95\%$ blockwise Student intervals). (a) Uniform marginal main effects $\theta_{j,f} = 2\beta_{\{j\},f}$ for Backup ($B$), IAM ($I$), Health ($H$), and Runbook ($R$), contrasting live Docker Compose + \texttt{tc netem} (solid markers) with the analytic equivalence benchmark (open markers). (b) Second-order interaction contrasts ($4\beta_{\{j,k\},f}$) highlighting Boolean saturation ($H \times R = +80.8$~ms in the analytic benchmark) versus near-additive sequential stages and concurrent Docker thread overlap ($I \times R = -21.0$~ms).}
+\label{fig:walsh}
+\end{figure*}
+
+Three mechanistic patterns stand out in Table~\ref{tab:walsh} and Figure~\ref{fig:walsh}. First, backup restoration acts symmetrically whenever storage is corrupted. Docker Compose Backup ($B$) yields matched savings on payment outage ($-20.30$~ms, CI $[-27.85, -12.75]$~ms) and inventory outage ($-21.11$~ms, $[-27.57, -14.65]$~ms). Localhost HTTP shows the same symmetry ($-31.68$ and $-28.53$~ms), because both crash regimes require SQLite recovery. Under \texttt{tc netem} network delay ($-0.17$~ms, $[-3.34, +3.00]$~ms) and localhost contention ($+5.99$~ms), storage stays intact so $B$ gives zero gain. By contrast, the analytic benchmark assigned $B$ an effect solely on payment outage ($-19.22$ versus $-0.09$~ms) via an arbitrary conditional flag. Second, runbook actuation and health probing add nearly linearly without Boolean saturation. Automated Runbook actuation ($R$) drives the largest savings in Docker Compose ($-104.63$~ms on payment, $-108.29$~ms on inventory, $-131.79$~ms on \texttt{tc netem}) and localhost HTTP ($-182.98$, $-174.71$, and $-124.22$~ms). Active Health probing ($H$) adds further reductions ($-44.21$, $-40.50$, and $-53.34$~ms in containers). Because detection ($H$) and remediation ($R$) run sequentially rather than sharing one \texttt{OR} timer branch, their $H \times R$ interaction stays consistent with zero across Docker ($-8.81$, $-5.52$, and $-4.60$~ms) and localhost ($-11.98$, $+9.96$, and $+1.85$~ms). That removes the $+41.44$ to $+80.75$~ms saturation artifacts of Equation~\eqref{eq:docker_delay}. Third, IAM timing cost and concurrency overlap depend strongly on the runtime substrate. Localhost TCP sockets make HMAC verification add a positive main RTO cost ($+19.94$, $+15.21$, and $+24.24$~ms). Over the Docker bridge subnet, fast container-to-container token exchange yields near-zero main effects ($+3.14$, $+0.20$, and $+0.68$~ms). Those small main costs pair with an exploratory negative concurrency interaction $I \times R = -21.03$~ms ($[-34.73, -7.33]$~ms) on payment outage (and $-25.28$~ms on localhost inventory outage), arising when \texttt{ThreadPoolExecutor} overlaps HMAC checks with storage restoration under $a_R=1$.
+
+\begin{table*}[ht!]
+\caption{Walsh--Hadamard main effects ($2\beta_{\{j\},f}$) and key interactions ($4\beta_{\{j,k\},f}$) in milliseconds with $95\%$ Student intervals ($B=30$).}
+\label{tab:walsh}
+\centering\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Dataset & Term & Payment Outage & Inventory Outage & Latency / \texttt{tc netem} & Benign Probe \\
+\midrule
+Docker + \texttt{tc netem} & $B$ (Backup) & $-20.30$ $[-27.85, -12.75]$ & $-21.11$ $[-27.57, -14.65]$ & $-0.17$ $[-3.34, +3.00]$ & $-0.13$ $[-0.27, +0.02]$ \\
+Docker + \texttt{tc netem} & $I$ (IAM) & $+3.14$ $[-3.02, +9.31]$ & $+0.20$ $[-7.98, +8.38]$ & $+0.68$ $[-3.05, +4.40]$ & $+0.04$ $[-0.20, +0.29]$ \\
+Docker + \texttt{tc netem} & $H$ (Health) & $-44.21$ $[-50.43, -38.00]$ & $-40.50$ $[-48.43, -32.57]$ & $-53.34$ $[-56.07, -50.62]$ & $-0.04$ $[-0.20, +0.12]$ \\
+Docker + \texttt{tc netem} & $R$ (Runbook) & $-104.63$ $[-112.61, -96.64]$ & $-108.29$ $[-117.05, -99.52]$ & $-131.79$ $[-135.07, -128.52]$ & $+0.14$ $[-0.04, +0.31]$ \\
+Docker + \texttt{tc netem} & $H \times R$ & $-8.81$ $[-24.26, +6.64]$ & $-5.52$ $[-23.73, +12.68]$ & $-4.60$ $[-9.32, +0.13]$ & $-0.09$ $[-0.36, +0.17]$ \\
+Docker + \texttt{tc netem} & $B \times R$ & $-6.75$ $[-19.90, +6.41]$ & $+11.72$ $[-2.83, +26.28]$ & $+0.35$ $[-5.58, +6.28]$ & $-0.06$ $[-0.37, +0.25]$ \\
+Docker + \texttt{tc netem} & $I \times R$ & $-21.03$ $[-34.73, -7.33]$ & $-10.11$ $[-22.26, +2.04]$ & $+0.86$ $[-4.68, +6.40]$ & $-0.09$ $[-0.43, +0.25]$ \\
+\midrule
+Localhost HTTP & $B$ (Backup) & $-31.68$ $[-42.64, -20.72]$ & $-28.53$ $[-34.58, -22.49]$ & $+5.99$ $[-1.57, +13.54]$ & $-0.68$ $[-3.56, +2.21]$ \\
+Localhost HTTP & $I$ (IAM) & $+19.94$ $[+10.00, +29.88]$ & $+15.21$ $[+5.14, +25.27]$ & $+24.24$ $[+17.05, +31.43]$ & $+0.17$ $[-1.89, +2.24]$ \\
+Localhost HTTP & $H$ (Health) & $-47.42$ $[-55.58, -39.26]$ & $-45.04$ $[-54.88, -35.20]$ & $-35.25$ $[-49.01, -21.49]$ & $+0.73$ $[-1.72, +3.19]$ \\
+Localhost HTTP & $R$ (Runbook) & $-182.98$ $[-195.20, -170.75]$ & $-174.71$ $[-186.33, -163.10]$ & $-124.22$ $[-135.37, -113.07]$ & $-0.73$ $[-3.63, +2.16]$ \\
+Localhost HTTP & $H \times R$ & $-11.98$ $[-32.48, +8.52]$ & $+9.96$ $[-10.91, +30.83]$ & $+1.85$ $[-15.67, +19.38]$ & $+0.98$ $[-5.20, +7.17]$ \\
+Localhost HTTP & $I \times R$ & $-3.69$ $[-21.34, +13.97]$ & $-25.28$ $[-47.18, -3.39]$ & $+15.40$ $[-1.32, +32.12]$ & $-1.47$ $[-7.63, +4.69]$ \\
+\midrule
+Analytic Bench & $B$ (Backup) & $-19.22$ $[-20.53, -17.92]$ & $-0.09$ $[-1.04, +0.86]$ & $-0.14$ $[-0.85, +0.57]$ & $-0.16$ $[-1.20, +0.88]$ \\
+Analytic Bench & $I$ (IAM) & $+0.07$ $[-0.94, +1.08]$ & $-0.11$ $[-1.74, +1.52]$ & $-0.23$ $[-1.13, +0.67]$ & $+0.41$ $[-0.50, +1.32]$ \\
+Analytic Bench & $H$ (Health) & $-19.57$ $[-20.58, -18.56]$ & $-39.40$ $[-40.61, -38.18]$ & $-39.80$ $[-40.91, -38.70]$ & $-0.21$ $[-1.17, +0.76]$ \\
+Analytic Bench & $R$ (Runbook) & $-19.82$ $[-21.10, -18.54]$ & $-40.35$ $[-41.93, -38.77]$ & $-40.07$ $[-40.98, -39.15]$ & $+0.37$ $[-0.44, +1.18]$ \\
+Analytic Bench & $H \times R$ & $+41.44$ $[+38.16, +44.73]$ & $+80.75$ $[+78.47, +83.04]$ & $+77.72$ $[+75.39, +80.05]$ & $+0.40$ $[-1.22, +2.02]$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Stage-Wise Attribution, IAM Boundary, and Synthetic Check}
+Stage-level timing records in Figure~\ref{fig:stages}(a) trace physical mechanism savings in Docker Compose without circular sleeps. Moving from \texttt{0000} to \texttt{1111} under payment outage cuts health-detection time $Y^{\mathrm{det}}$ from $66.32$ to $20.45$~ms (a $-45.87$~ms probe saving). Volume restoration $Y^{\mathrm{rest}}$ drops from $26.52$ to $1.51$~ms (a $-25.01$~ms snapshot copy saving over $8{,}000$-row SQLite rebuilds). Actuation $Y^{\mathrm{act}}$ drops from $609.72$ to $522.45$~ms (a $-87.27$~ms cut from skipping manual retries), while HMAC verification adds $2.48$~ms. Under \texttt{tc netem} latency, $Y^{\mathrm{rest}}$ equals $0.00$~ms across all $16$ arms because volume storage stays intact, while $Y^{\mathrm{det}}$ falls by $-50.99$~ms and $Y^{\mathrm{act}}$ falls by $-132.93$~ms upon clearing the kernel qdisc. Under benign probes, restoration, authorization, and actuation stay identically $0.00$~ms.
+
+\begin{figure*}[ht!]
+\centering
+\includegraphics[width=0.96\textwidth]{fig5.pdf}
+\caption{Organic stage-wise latency breakdown and dual-substrate IAM authorization-boundary verification. (a) Docker Compose + \texttt{tc netem} additive recovery stages (health detection $Y_{\mathrm{det}}$, SQLite restore or rebuild $Y_{\mathrm{rest}}$, HMAC verification $Y_{\mathrm{auth}}$, and container start or retry actuation $Y_{\mathrm{act}}$) across representative arms (\texttt{0000}, \texttt{1000}, \texttt{0011}, \texttt{1111}). (b) Separate $30$-probe authorization boundary audits confirming $100\%$ HTTP~403 blocking of unprivileged recovery requests when $I=1$ versus $0\%$ blocking when $I=0$, paired with measured gate overhead across Docker bridge ($2.28$~ms) and localhost HTTP ($27.03$~ms).}
+\label{fig:stages}
+\end{figure*}
+
+As shown in Figure~\ref{fig:stages}(b), both $30$-probe boundary audits clarify the security-versus-latency trade-off. Disabling capability enforcement ($I=0$) admits $30/30$ unauthorized recovery requests at $0.0001$~ms gate latency. Enabling HMAC-SHA256 enforcement ($I=1$) blocks $30/30$ ($100.0\%$) unauthorized recovery attempts via HTTP~403, adding $2.28$~ms mean gate latency over the Docker bridge and $27.03$~ms on localhost Windows sockets. Judging access control only by recovery time would mislabel a working security boundary as harmful. Separately, the $5$-seed synthetic structural generator checks finite-sample estimator recovery in minutes. Across seeds $20261029$--$20261033$, the mean full-versus-empty contrast equals $-53.2319$~min against the programmed $-53.0$~min polynomial $G(a^1)$. The sample-corrected Student $95\%$ interval is $[-54.1453, -52.3186]$~min ($s_{\mathrm{sample}} = s_0\sqrt{5/4}$), with exact zero unrelated control contrast.
+
+\subsection{Execution-Order Carryover and Block-Stability Diagnostics}
+Because arms execute sequentially inside each block, Figure~\ref{fig:carryover} audits within-block order residuals and block-to-block stability across all $1{,}920$ Docker Compose observations alongside the localhost latency series.
+
+\begin{figure*}[ht!]
+\centering
+\includegraphics[width=0.96\textwidth]{fig6.pdf}
+\caption{Sequential execution-order and blockwise stability diagnostics ($N = 1{,}920$ observations). (a) Docker Compose mean arm-centered residual recovery time with $95\%$ intervals grouped by randomized within-block execution position $o \in \{0,\dots,15\}$. (b) Sequential block-by-block full-versus-empty contrast trajectory across $b = 0,\dots,29$, verifying stable separation under Docker \texttt{SIGKILL} and \texttt{tc netem} ($[-227.0, -148.0]$~ms) in contrast to the single block-0 OS scheduling outlier ($+759.1$~ms) observed on localhost.}
+\label{fig:carryover}
+\end{figure*}
+
+Across randomized positions $o \in \{0,\dots,15\}$ in Figure~\ref{fig:carryover}(a), Docker Compose arm-centered residuals stay tightly around $0$~ms, with $63/64$ fault-position intervals crossing zero. Only inventory position $o=1$ ($-17.54$~ms, CI $[-32.88, -2.20]$~ms) falls slightly below zero, matching expected $1/16$ nominal sampling variation. These residuals indicate no systematic drift from repeated \texttt{docker kill}/\texttt{start} cycles or volume rebuilds. In Figure~\ref{fig:carryover}(b), Docker blockwise contrasts stay bounded across all $30$ blocks ($[-227.00, -148.03]$~ms under \texttt{tc netem}), contrasting clearly with the single cold-start OS scheduling outlier at $b = 0$ on localhost ($+759.1$~ms at $o = 7$).
+
+\section{Scope, Assumptions, and Validity Boundaries}\label{sec:boundaries}
+Every formal guarantee and empirical estimate reported in this study is bounded by the conditions consolidated in Table~\ref{tab:boundaries}. No claim extends beyond the executed multi-container bridge and localhost substrates or the algebraic identities established in Section~\ref{sec:causal}.
+
+\begin{table*}[ht!]
+\caption{Consolidated scope, assumptions, and validity boundaries.}
+\label{tab:boundaries}
+\centering\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.37\textwidth}@{}}
+\toprule
+Boundary Axis & Verified Scope & Explicit Non-Claim / External Requirement \\
+\midrule
+Execution environment & Live 5-container Docker Compose bridge (\texttt{10.235.35.0/24}, \texttt{tc netem}, $N=1{,}920$) plus 4-process localhost HTTP ($N=1{,}920$). & Single-host Linux container runtime; does not establish cross-datacenter WAN or multi-cluster Kubernetes behavior. \\
+Control semantics & Tests 8k-row SQLite snapshot/rebuild on named volume, HMAC-SHA256 tokens, health polling, and thread-pool runbooks. & Does not establish enterprise effectiveness of production identity providers, distributed consensus backups, or hardware enclaves. \\
+Endpoint coverage & Measures wall-clock HTTP recovery duration, stage splits, SLO clean recovery, volume persistence, and HTTP~403 block rate. & Excludes recovery-point loss (RPO), transactional consistency beyond persistent row-count verification, CPU/RAM parity, and business continuity. \\
+Statistical unit and multiplicity & Block-level ($B=30$) paired Student, bootstrap, and sign-flip inference; descriptive 16-arm Walsh surface. & Arm rows ($N=1{,}920$) are not treated as independent replicates; uniform factorial weighting does not reflect enterprise adoption prevalence. \\
+Benchmark separation & Docker Compose, localhost HTTP, analytic $40/120$~ms, and synthetic structural ($5$ seeds, min) analyzed separately. & Datasets are never pooled; synthetic and analytic benchmarks serve strictly as algebraic and estimator verification references. \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Conclusion}\label{sec:conclusion}
+Matched $2^4$ factorial tests of cyber-resilience controls require real actuation alongside balanced randomization. Analyzing the reference $1{,}920$-row waiting testbed proved that hardcoded $40/120$~ms waiting branches manufacture an artificial $-80$~ms contrast, omit IAM completely, and create Boolean saturation artifacts. Replacing fixed waits with a live five-container Docker Compose setup tests real named-volume SQLite corruption and snapshot recovery, kernel \texttt{tc netem} delay ($22 \pm 6$~ms), HMAC-SHA256 capability gating, active versus passive health polling, and concurrent runbook execution. That non-circular testbed yields organic, fault-specific contrasts: $-158.42$~ms on payment outage, $-180.87$~ms on inventory outage, and $-185.29$~ms under \texttt{tc netem}. Clean recovery and volume persistence both reach $1{,}920/1{,}920$ ($100.0\%$), while the benign negative control stays near zero ($+0.14$~ms, $p=0.4619$). Matching mechanisms replicate across the $1{,}920$-observation localhost multi-process HTTP suite. Walsh--Hadamard decomposition isolates storage-specific backup savings and removes artificial $H \times R$ plateaus. Live capability enforcement trades small timing overhead ($2.28$~ms over Docker bridge, $27.03$~ms on localhost) and concurrency overlap ($I \times R = -21.03$~ms) for $100\%$ blocking of unauthorized recovery requests.
+
+\section*{Data and Code Availability}
+Supporting data and code for this study are publicly available at \url{https://github.com/Thien-y1502/assurancelab-factorial-artifact}.
+
+\section*{Declarations}
+Both authors contributed equally to conceptualization, formal proofs, containerized and multi-process testbed engineering, statistical analysis, visualization, and manuscript preparation. The authors declare no competing interests. No external funding or human-subjects ethics approval was required.
+
+\begin{thebibliography}{99}
+
+\bibitem{woods2024}
+D. W. Woods and S. Seymour, ``Evidence-based cybersecurity policy? A meta-review of security control effectiveness,'' Journal of Cyber Policy, vol. 8, no. 3, pp. 365--383, Sep. 2023, doi: 10.1080/23738871.2024.2335461.
+
+\bibitem{tuanvan2025}
+Nguyen Minh Tuan, C. V. Van, and N. H. Son, ``A practical evaluation of paging algorithm smoothness: Trade-offs between competitiveness and stability,'' in Proc. 10th Int. Conf. Cloud Computing and Internet of Things (CCIOT), pp. 53--60, Nov. 2025, doi: 10.1145/3785520.3785528.
+
+\bibitem{vantu2025}
+C. V. Van and Nguyen Minh Tuan, ``Optimizing detection tasks with PySwarms: Applications of paging algorithms,'' in Proc. 10th Int. Conf. Cloud Computing and Internet of Things (CCIOT), pp. 70--74, Nov. 2025, doi: 10.1145/3785520.3785530.
+
+\bibitem{yu2025}
+S. Yu, H. Wu, X. Niu, and C. Nie, ``A systematic literature review on fault injection testing of microservice systems,'' IEEE Transactions on Services Computing, vol. 18, no. 6, pp. 4364--4385, Oct. 2025, doi: 10.1109/TSC.2025.3621564.
+
+\bibitem{esen2026}
+E. Esen, A. Akbulut, and C. Catal, ``Chaos experiments in microservice architectures: A systematic literature review,'' Computer Standards \& Interfaces, vol. 97, Art. no. 104116, Dec. 2025, doi: 10.1016/j.csi.2025.104116.
+
+\bibitem{rubin1974}
+D. B. Rubin, ``Estimating causal effects of treatments in randomized and nonrandomized studies,'' Journal of Educational Psychology, vol. 66, no. 5, pp. 688--701, Oct. 1974, doi: 10.1037/h0037350.
+
+\bibitem{dasgupta2015}
+T. Dasgupta, N. S. Pillai, and D. B. Rubin, ``Causal inference from $2^K$ factorial designs by using potential outcomes,'' Journal of the Royal Statistical Society Series B: Statistical Methodology, vol. 77, no. 4, pp. 727--753, Sep. 2015, doi: 10.1111/rssb.12085.
+
+\bibitem{imbens2015}
+G. W. Imbens and D. B. Rubin, Causal Inference for Statistics, Social, and Biomedical Sciences. Cambridge, U.K.: Cambridge Univ. Press, 2015, doi: 10.1017/CBO9781139025751.
+
+\bibitem{hernan2020}
+M. A. Hern\'{a}n and J. M. Robins, Causal Inference: What If. Boca Raton, FL, USA: Chapman \& Hall/CRC, 2020.
+
+\bibitem{gonzalez2025}
+D. Gonzalez-Jimenez, F. Capozza, T. Dirkmaat, E. Van De Veer, A. Van Druten, and A. Baillon, ``Falling and failing (to learn): Evidence from a nation-wide cybersecurity field experiment with SMEs,'' Journal of Economic Behavior \& Organization, vol. 230, Art. no. 106868, Jan. 2025, doi: 10.1016/j.jebo.2024.106868.
+
+\bibitem{goel2026}
+S. Goel, J. Huang, K. J. Williams, and M. Warkentin, ``Can money buy compliance with information security policies?,'' Computers \& Security, vol. 170, Art. no. 105048, Jun. 2026, doi: 10.1016/j.cose.2026.105048.
+
+\bibitem{haag2025}
+S. Haag, N. Siegfried, and N. Winkler, ``Informal control responses to information security policy violations: A factorial survey on insurance employees' moral licensing of insider threats,'' Computers \& Security, vol. 157, Art. no. 104575, Jun. 2025, doi: 10.1016/j.cose.2025.104575.
+
+\bibitem{basiri2016}
+A. Basiri, N. Behnam, R. de Rooij, L. Hochstein, L. Kosewski, J. Reynolds, and C. Rosenthal, ``Chaos engineering,'' IEEE Software, vol. 33, no. 3, pp. 35--41, May 2016, doi: 10.1109/MS.2016.60.
+
+\bibitem{gan2019}
+Y. Gan et al., ``An open-source benchmark suite for microservices and their hardware-software implications for cloud \& edge systems,'' in Proc. 24th Int. Conf. Architectural Support for Programming Languages and Operating Systems (ASPLOS), pp. 3--18, Apr. 2019, doi: 10.1145/3297858.3304013.
+
+\bibitem{zhou2021}
+X. Zhou et al., ``Fault analysis and debugging of microservice systems: Industrial survey, benchmark system, and empirical study,'' IEEE Transactions on Software Engineering, vol. 47, no. 2, pp. 243--260, Feb. 2021, doi: 10.1109/tse.2018.2887384.
+
+\bibitem{alvaro2015}
+P. Alvaro, J. Rosen, and J. M. Hellerstein, ``Lineage-driven fault injection,'' in Proc. 2015 ACM SIGMOD Int. Conf. Management of Data, pp. 331--346, May 2015, doi: 10.1145/2723372.2723711.
+
+\bibitem{heorhiadi2016}
+V. Heorhiadi, S. Rajagopalan, H. Jamjoom, M. K. Reiter, and V. Sekar, ``Gremlin: Systematic resilience testing of microservices,'' in Proc. IEEE 36th Int. Conf. Distributed Computing Systems (ICDCS), pp. 57--66, Jun. 2016, doi: 10.1109/icdcs.2016.11.
+
+\bibitem{meiklejohn2021}
+C. S. Meiklejohn, A. Estrada, Y. Song, H. Miller, and R. Padhye, ``Service-level fault injection testing,'' in Proc. ACM Symp. Cloud Computing (SoCC), pp. 388--402, Nov. 2021, doi: 10.1145/3472883.3487005.
+
+\bibitem{flipse2026}
+D. Flipse, H. Simsek, J. Decouchant, and B. K. Ozkan, ``Automated network-level fault injection testing of microservice architectures,'' in Proc. IEEE/ACM 48th Int. Conf. Software Engineering (ICSE-Companion), pp. 3886--3897, Apr. 2026, doi: 10.1145/3744916.3773193.
+
+\bibitem{chen2026}
+Z. Chen et al., ``CAST: Automated resilience testing for production cloud service systems,'' in Proc. IEEE/ACM 48th Int. Conf. Software Engineering: Software Engineering in Practice (ICSE-SEIP), pp. 224--235, Apr. 2026, doi: 10.1145/3786583.3786867.
+
+\bibitem{faultweave2026}
+M. Zheng et al., ``FaultWeave: Bounded resilience testing with failure diagnosis capability for microservice applications,'' in Proc. 34th ACM Int. Symp. Foundations of Software Engineering (FSE), pp. 857--867, Jul. 2026, doi: 10.1145/3803437.3805257.
+
+\bibitem{waseem2026}
+M. Waseem et al., ``Understanding the issues, their causes and solutions in microservices systems: An empirical study,'' Journal of Systems and Software, vol. 237, Art. no. 112828, Feb. 2026, doi: 10.1016/j.jss.2026.112828.
+
+\bibitem{wu2026}
+C. Wu, R. Mo, W. Ding, H. Song, Z. Li, and Y. Ma, ``Exploring and characterizing cross-service defects in microservice projects,'' Information and Software Technology, vol. 194, Art. no. 108063, Feb. 2026, doi: 10.1016/j.infsof.2026.108063.
+
+\bibitem{zheng2026}
+C. Zheng et al., ``A tolerance analysis framework for microservice-based systems against cascading failures,'' Cybersecurity, vol. 9, no. 1, Art. no. 59, Apr. 2026, doi: 10.1186/s42400-025-00399-w.
+
+\bibitem{barata2026}
+L. M. Barata, S. Sequeira, E. Lopes, P. R. M. In\'{a}cio, and M. M. Freire, ``Anomaly detection and root-cause identification in microservices: A survey,'' Cluster Computing, vol. 29, no. 5, Art. no. 309, Jun. 2026, doi: 10.1007/s10586-026-06095-9.
+
+\bibitem{meng2026}
+K. Meng, M. Li, J. Ding, and H. Zhou, ``Cloud disaster recovery model based on failure prediction,'' Journal of Cloud Computing, vol. 15, no. 1, Art. no. 33, Feb. 2026, doi: 10.1186/s13677-026-00846-0.
+
+\bibitem{koushki2025}
+N. M. Koushki, I. El-Shekeil, and K. Kant, ``ConfExp: Root-cause analysis of service misconfigurations in enterprise systems,'' Journal of Network and Systems Management, vol. 33, no. 2, Art. no. 27, Jan. 2025, doi: 10.1007/s10922-024-09886-w.
+
+\bibitem{mueggenburg2026}
+B. Mueggenburg, Z. Perkin, and X. Xu, ``Development of a microservice orchestrator for decentralised smart manufacturing systems,'' Journal of Manufacturing Systems, vol. 86, pp. 579--585, Apr. 2026, doi: 10.1016/j.jmsy.2026.04.006.
+
+\bibitem{karsten2026}
+M. Karsten, A. C. Dragomir, R. Apsan, V. Stoico, and I. Malavolta, ``Experiment runner: A tool for the automatic orchestration of experiments targeting software systems,'' Science of Computer Programming, vol. 252, Art. no. 103415, Nov. 2025, doi: 10.1016/j.scico.2025.103415.
+
+\bibitem{destefanis2026}
+G. Destefanis et al., ``An audit of machine learning experiments on software defect prediction,'' Empirical Software Engineering, vol. 31, no. 4, Art. no. 83, Feb. 2026, doi: 10.1007/s10664-025-10797-w.
+
+\bibitem{simone2026}
+F. Simone, M. Bortolini, G. Mazzuto, G. Di Gravio, and R. Patriarca, ``Human-hardware-in-the-loop simulations for systemic resilience assessment in cyber-socio-technical systems,'' Reliability Engineering \& System Safety, vol. 272, Art. no. 112574, Mar. 2026, doi: 10.1016/j.ress.2026.112574.
+
+\bibitem{li2026}
+H. Li, G. Bai, D. Duan, Y. Wang, and J. Tao, ``A concurrent process resilience model for smart manufacturing systems,'' Computers \& Industrial Engineering, vol. 223, Art. no. 112465, Oct. 2026, doi: 10.1016/j.cie.2026.112465.
+
+\bibitem{tuanhung2026}
+N. M. Tuan, P. Meesad, B. P. Hung, and M. Maliyaem, ``SLOT-GUARD-LRU: A Smoothing-Aware Page Replacement Policy for Heterogeneous Slot-Based Caches,'' Lecture Notes in Networks and Systems, pp. 88--98, 2026, doi: \url{10.1007/978-3-032-28048-0_9}.
+
+\bibitem{fedpuc26}
+N. M. Tuan and B. P. Hung, ``FedPUC: Support-Adaptive Perturbed Summary Communication for Model-Heterogeneous Federated Learning,'' 2026 10th International Conference on I-SMAC (IoT in Social, Mobile, Analytics and Cloud) (I-SMAC), pp. 798--803, 2026, doi: 10.1109/i-smac70384.2026.11747489.
+
+\bibitem{waveprior26}
+N. M. Tuan and B. P. Hung, ``Failure boundaries of a rigid wave prior in operator learning: a controlled study of retarded--dispersion attention,'' Machine Learning for Computational Science and Engineering, vol. 2, no. 2, p. 65, 2026, doi: 10.1007/s44379-026-00111-w.
+
+\bibitem{lipsitch2010}
+M. Lipsitch, E. Tchetgen Tchetgen, and T. Cohen, ``Negative controls: A tool for detecting confounding and bias in observational studies,'' Epidemiology, vol. 21, no. 3, pp. 383--388, May 2010, doi: 10.1097/ede.0b013e3181d61eeb.
+
+\bibitem{shi2020}
+X. Shi, W. Miao, and E. Tchetgen Tchetgen, ``A selective review of negative control methods in epidemiology,'' Current Epidemiology Reports, vol. 7, no. 4, pp. 190--202, Dec. 2020, doi: 10.1007/s40471-020-00243-4.
+
+\bibitem{wilcoxon1945}
+F. Wilcoxon, ``Individual comparisons by ranking methods,'' Biometrics Bulletin, vol. 1, no. 6, p. 80, Dec. 1945, doi: 10.2307/3001968.
+
+\end{thebibliography}
+
+\end{document}
